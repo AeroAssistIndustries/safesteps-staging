@@ -3,7 +3,8 @@ from playwright.async_api import async_playwright
 from PIL import Image
 g2=open('gen2.py').read(); exec(g2[:g2.index('\nasync def main')]); S2=dict(S)
 g3=open('gen3.py').read(); exec(g3[:g3.index('\nasync def main')]); S2.update(S); S=S2
-DARK={'sos','alerts','arrived','monitor','camera','fakecall','impact'}
+exec(open('gen4.py').read())
+DARK={'baby','pet','sos','alerts','arrived','monitor','camera','fakecall','impact'}
 CSS+='''
 html,body{background:transparent}
 .btn{border-radius:99px}.card{border-radius:20px;box-shadow:0 10px 22px -18px rgba(14,27,46,.35)}.tile{border-radius:18px}.icb{border-radius:12px}
