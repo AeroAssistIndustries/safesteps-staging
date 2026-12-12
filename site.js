@@ -80,4 +80,16 @@ function u(){var d=document.documentElement,m=d.scrollHeight-d.clientHeight;b.st
 window.addEventListener('scroll',u,{passive:true});u()})();
 
 (function(){var sw=[].slice.call(document.querySelectorAll('.swb')),s=document.getElementById('heroSlab');if(!sw.length||!s)return;
-sw.forEach(function(b){b.addEventListener('click',function(){sw.forEach(function(x){x.setAttribute('aria-pressed',x===b)});s.setAttribute('class','slab c-'+b.dataset.c)})})})();
+sw.forEach(function(b){var pre=new Image();b.addEventListener('pointerenter',function(){pre.src=s.src.replace(/slate-[a-z]+\.webp/,'slate-'+b.dataset.c+'.webp')});
+b.addEventListener('click',function(){sw.forEach(function(x){x.setAttribute('aria-pressed',x===b)});var u=s.src.replace(/slate-[a-z]+\.webp/,'slate-'+b.dataset.c+'.webp');s.classList.add('out');var n=new Image();n.onload=n.onerror=function(){s.src=u;s.alt='The SafeSteps Slate in '+b.dataset.n;s.classList.remove('out')};n.src=u})})})();
+(function(){var el=document.getElementById('spin');if(!el)return;var N=36,C=6,f=0,x0=0,f0=0,down=false,auto=null,loaded=false,names=['Front','Right side','Back','Left side'],
+still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(i){f=((i%N)+N)%N;el.style.backgroundPosition=(f%C)*20+'% '+Math.floor(f/C)*20+'%';el.setAttribute('aria-valuenow',f*10);el.setAttribute('aria-valuetext',names[Math.round(f/9)%4])}
+function stop(){if(auto){clearInterval(auto);auto=null}}
+function load(){if(loaded)return;loaded=true;var im=new Image();im.onload=function(){el.style.backgroundImage='url('+el.dataset.sprite+')';el.classList.add('on');show(0);if(!still)auto=setInterval(function(){show(f+1)},110)};im.src=el.dataset.sprite}
+if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){load();o.disconnect()}})},{rootMargin:'300px'}).observe(el)}else{load()}
+el.addEventListener('pointerdown',function(e){stop();down=true;x0=e.clientX;f0=f;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+el.addEventListener('pointermove',function(e){if(down)show(f0+Math.round((e.clientX-x0)/7))});
+['pointerup','pointercancel'].forEach(function(n){el.addEventListener(n,function(){down=false})});
+el.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();stop();show(f+d)}});
+})();
