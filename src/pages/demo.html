@@ -13,6 +13,7 @@ lede: This is a simulation that runs in your browser. No alert is sent to anyone
 <p class="dhi">Good evening.</p>
 <button class="dsos" id="d-sos" type="button"><b>SOS</b><span>Tap to send an alert</span></button>
 <button class="dbtn" id="d-walk" type="button">Start Walk With Me</button>
+<div class="drow"><button class="dbtn line" id="d-room" type="button">I am in my room</button><button class="dbtn line" id="d-mon" type="button">Room Monitor</button></div>
 <p class="dsmall">Trusted contacts: Maya, Sam</p>
 </div>
 
@@ -34,6 +35,26 @@ lede: This is a simulation that runs in your browser. No alert is sent to anyone
 <button class="dbtn" id="d-safe" type="button">I am safe now</button>
 </div>
 
+<div class="dview" id="v-room" hidden>
+<div class="dcheck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>
+<p class="dhi">In my room, safe.</p>
+<p class="dsmall">Sent 9:42 pm local · Harbor Hotel</p>
+<ul class="dlist" id="d-seen">
+<li data-t="900" data-done="Seen">Maya<span>Sending</span></li>
+<li data-t="1700" data-done="Delivered">Sam<span>Sending</span></li>
+</ul>
+<p class="dsmall">Next check-in 8:00 am. Miss it and Maya is told.</p>
+<button class="dbtn" id="d-roomdone" type="button">Done</button>
+</div>
+
+<div class="dview" id="v-mon" hidden>
+<div class="dfeed" id="d-feed"><span class="dlive">LIVE</span><span class="dzone" aria-hidden="true"></span><span class="ddoor" aria-hidden="true"></span><span class="dstamp">Room 614 · spare phone</span></div>
+<p class="dhi" id="d-monh">Room Monitor is armed</p>
+<p class="dsmall" id="d-mons" aria-live="polite">Watching the door. You are at dinner.</p>
+<div class="drow three"><button class="dbtn line sm" id="d-talk" type="button" disabled>Talk</button><button class="dbtn line sm" id="d-share" type="button" disabled>Share</button><button class="dbtn sm red" id="d-siren" type="button" disabled>Siren</button></div>
+<button class="dbtn line" id="d-disarm" type="button">Disarm</button>
+</div>
+
 <div class="dview" id="v-walk" hidden>
 <p class="dhi">Walking home</p>
 <div class="droute"><div class="dprog" id="d-prog"></div><span class="ddot" id="d-dot"></span></div>
@@ -48,7 +69,7 @@ lede: This is a simulation that runs in your browser. No alert is sent to anyone
 <h2 style="font-size:28px">Your trusted contact's phone</h2>
 <ul class="dlog" id="d-log" aria-live="polite"><li class="mute">Nothing yet. Maya only hears from SafeSteps when you share a trip or need help.</li></ul>
 <div class="cta" style="margin-top:20px"><button class="btn line sm" id="d-reset" type="button">Reset the demo</button></div>
-<div class="callout" style="margin-top:28px"><b>Things to try.</b> Press SOS and cancel in time. Press it and let it send. Start a walk and ignore the "Are you okay?" prompt.</div>
+<div class="callout" style="margin-top:28px"><b>Things to try.</b> Press SOS and cancel in time. Press it and let it send. Start a walk and ignore the "Are you okay?" prompt. Check in from a hotel room. Arm Room Monitor and wait three seconds.</div>
 </div>
 </div>
 </div></section>
@@ -65,7 +86,7 @@ lede: This is a simulation that runs in your browser. No alert is sent to anyone
 </div></section>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},views=['home','count','sent','walk'],T=[],log=$('d-log'),st=$('d-status');
+var $=function(i){return document.getElementById(i)},views=['home','count','sent','walk','room','mon'],T=[],log=$('d-log'),st=$('d-status');
 function clear(){T.forEach(function(t){clearTimeout(t);clearInterval(t)});T=[]}
 function show(v){views.forEach(function(x){$('v-'+x).hidden=x!==v})}
 function say(t,c){var e=log.querySelector('.mute');if(e)e.remove();var li=document.createElement('li');if(c)li.className=c;var b=document.createElement('b');b.textContent='SafeSteps';var s=document.createElement('span');s.textContent=t;li.appendChild(b);li.appendChild(s);log.insertBefore(li,log.firstChild)}
@@ -87,6 +108,17 @@ function ask(resume){$('d-ask').hidden=false;status('Checking on you','warn');va
 $('d-yes').onclick=function(){clear();$('d-ask').hidden=true;status('Trip shared');resume()};
 T.push(setInterval(function(){n--;$('d-askt').textContent='Alerting your contacts in '+n;if(n<=0){clear();$('d-ask').hidden=true;status('Contacts alerted','bad');$('d-eta').textContent='No response. Contacts alerted.';
 say('Your contact stopped moving and did not respond. Last location: 5th St and Pine. Tap to call, or request emergency help.','bad')}},1000))}
+$('d-room').onclick=function(){clear();show('room');status('Checked in');[].forEach.call($('d-seen').children,function(li){li.className='';li.lastChild.textContent='Sending';
+T.push(setTimeout(function(){li.className='done';li.lastChild.textContent=li.dataset.done},+li.dataset.t))});
+T.push(setTimeout(function(){say('Your contact is in their hotel room, safe. 9:42 pm there, 12:42 am your time.','ok')},900))};
+$('d-roomdone').onclick=home;
+function monbtn(on){['d-talk','d-share','d-siren'].forEach(function(i){$(i).disabled=!on})}
+$('d-mon').onclick=function(){clear();show('mon');status('Monitor armed');monbtn(false);$('d-feed').className='dfeed';$('d-monh').textContent='Room Monitor is armed';$('d-mons').textContent='Watching the door. You are at dinner.';
+T.push(setTimeout(function(){$('d-feed').className='dfeed hit';status('Motion at door','bad');$('d-monh').textContent='Motion at the door';$('d-mons').textContent='2:14 am · an 8 second clip was saved to your phone.';monbtn(true)},3000))};
+$('d-talk').onclick=function(){$('d-mons').textContent='You are speaking through the spare phone.'};
+$('d-siren').onclick=function(){$('d-mons').textContent='Siren sounding on the spare phone.';$('d-feed').className='dfeed hit loud'};
+$('d-share').onclick=function(){$('d-mons').textContent='Live view shared with Maya for 10 minutes.';say('Your contact shared a live view of their room for 10 minutes. Tap to watch.','bad')};
+$('d-disarm').onclick=home;
 $('d-end').onclick=function(){home();say('Your contact ended their walk.')};
 $('d-reset').onclick=function(){home();log.innerHTML='<li class="mute">Nothing yet. Maya only hears from SafeSteps when you share a trip or need help.</li>'};
 })();

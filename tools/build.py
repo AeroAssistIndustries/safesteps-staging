@@ -46,7 +46,7 @@ def page(slug):
     t=html.escape(meta['title'],quote=True); d=html.escape(meta['desc'],quote=True)
     assert len(meta['desc'])<=165,(slug,len(meta['desc']))
     lang=meta.get('lang','en'); es=lang=='es'
-    nav=''.join('<a href="@%s"%s>%s</a>'%(s,' aria-current="page"' if s==slug else '',n) for s,n in NAV)
+    nav=''.join('<a href="@%s"%s>%s%s</a>'%(s,' aria-current="page"' if s==slug else '',n,'<span class="nw">New</span>' if s=='travel' else '') for s,n in NAV)
     ld=[{"@context":"https://schema.org","@type":"NGO","name":"SafeSteps","url":BASE,"email":"info@safesteps.app","address":{"@type":"PostalAddress","streetAddress":"4750 S 44th Pl","addressLocality":"Phoenix","addressRegion":"AZ","postalCode":"85040","addressCountry":"US"},"description":"A 501(c)(3) nonprofit building a free personal safety app."}] if slug=='home' else [{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SafeSteps","item":BASE},{"@type":"ListItem","position":2,"name":cname(meta),"item":canon}]}]
     if slug in ('faq','agency-faq'):
         qa=re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>',body,re.S)
