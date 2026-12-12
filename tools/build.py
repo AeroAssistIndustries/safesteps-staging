@@ -4,6 +4,8 @@ public = let search engines index it.  pretty = link to /page/ instead of /page/
 import sys,os,re,json,shutil,html,glob
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/src'
 BASE=sys.argv[1].rstrip('/')+'/'; OUT=sys.argv[2]; PUBLIC='public' in sys.argv[3:]; PRETTY='pretty' in sys.argv[3:]
+import hashlib
+VER=hashlib.md5(open('src/site.css','rb').read()+open('src/site.js','rb').read()).hexdigest()[:8]
 ORDER=['home','features','how-it-works','app','who-its-for','cities','agencies','agency-faq','campus','safe-places','safe-place-guide','about','support','volunteer','safety','demo','safety-plan','safety-check','guides','guide-walking-at-night','guide-rideshare','guide-transit','guide-meeting-someone-new','guide-running','guide-parking','guide-campus','guide-travel','guide-helping-a-friend','family-agreement','resources','travel','room-monitor','connected-camera','faq','press','contact','waitlist','search','es','es-ayuda','es-privacidad','es-caminar-de-noche','es-lista-de-espera','privacy','terms','community-guidelines','government-requests','security','accessibility']
 NAV=[('features','Features'),('travel','Travel'),('how-it-works','How it works'),('who-its-for','Who it is for'),('agencies','For agencies'),('faq','FAQ')]
 SHIELD='<svg aria-hidden="true" viewBox="12 6 76 90" width="{w}" height="{h}"><path d="M50 10 84 21v27c0 21-14 35-34 43-20-8-34-22-34-43V21z" fill="#F4F6F8"/><path d="M41 76C41 64 59 64 59 52S41 40 41 30" fill="none" stroke="#0E1B2E" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="27" r="7" fill="#2BE8B0"/></svg>'
@@ -115,7 +117,7 @@ def page(slug):
 <link rel="apple-touch-icon" href="@a/img/icon-180.png">
 <link rel="manifest" href="@a/manifest.webmanifest">
 <link rel="preload" href="@a/fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="@a/site.css">
+<link rel="stylesheet" href="@a/site.css?v={VER}">
 <script type="application/ld+json">{json.dumps(ld)}</script>
 </head>
 <body>
@@ -131,7 +133,7 @@ def page(slug):
 </main>
 <aside class="em911" aria-label="{emlabel}"><div class="wrap">{em}</div></aside>
 {footer}
-<script src="@a/site.js" defer></script>
+<script src="@a/site.js?v={VER}" defer></script>
 </body>
 </html>
 '''
