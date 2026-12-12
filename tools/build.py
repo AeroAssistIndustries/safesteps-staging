@@ -2,7 +2,7 @@
 """Build the SafeSteps site.  usage: build.py BASE_URL OUT_DIR [public] [pretty]
 public = let search engines index it.  pretty = link to /page/ instead of /page/index.html (use on real hosting)."""
 import sys,os,re,json,shutil,html,glob
-HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.dirname(HERE)+'/src'
+HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/src'
 BASE=sys.argv[1].rstrip('/')+'/'; OUT=sys.argv[2]; PUBLIC='public' in sys.argv[3:]; PRETTY='pretty' in sys.argv[3:]
 ORDER=['home','features','how-it-works','app','who-its-for','cities','agencies','agency-faq','campus','safe-places','safe-place-guide','about','support','volunteer','safety','demo','safety-plan','safety-check','guides','guide-walking-at-night','guide-rideshare','guide-transit','guide-meeting-someone-new','guide-running','guide-parking','guide-campus','guide-travel','guide-helping-a-friend','family-agreement','resources','faq','press','contact','waitlist','search','es','es-ayuda','es-privacidad','es-caminar-de-noche','es-lista-de-espera','privacy','terms','community-guidelines','government-requests','security','accessibility']
 NAV=[('features','Features'),('how-it-works','How it works'),('who-its-for','Who it is for'),('agencies','For agencies'),('about','About'),('faq','FAQ')]
@@ -31,7 +31,7 @@ def slugify(t): return re.sub(r'[^a-z0-9]+','-',html.unescape(re.sub('<[^>]+>','
 def legal(body):
     toc=[]
     def h(m):
-        i=slugify(m.group(1)); toc.append((i,re.sub('<[^>]+>','',m.group(1)))); return '<h2 id="%s">%s</h2>'%(i,m.group(1))
+        i='s-'+slugify(m.group(1)); toc.append((i,re.sub('<[^>]+>','',m.group(1)))); return '<h2 id="%s">%s</h2>'%(i,m.group(1))
     body=re.sub(r'<h2>(.*?)</h2>',h,body)
     nav='<nav class="toc" aria-label="On this page"><b>On this page</b><ol>'+''.join('<li><a href="#%s">%s</a></li>'%x for x in toc)+'</ol></nav>'
     return '<section><div class="wrap legal">'+nav+'<div class="prose">'+body+'</div></div></section>'
@@ -61,6 +61,7 @@ def page(slug):
     if es: navh='<a href="@es"%s>Inicio</a><a href="@es-ayuda"%s>Líneas de ayuda</a><a href="@es-privacidad">Privacidad</a><a href="@es-caminar-de-noche">Guía</a><a href="@home" lang="en">English</a><a class="btn sm" href="@es-lista-de-espera">Lista de espera</a>'%(' aria-current="page"' if slug=='es' else '',' aria-current="page"' if slug=='es-ayuda' else '')
     else: navh=nav+'<a href="@es" lang="es">Español</a><a class="btn sm" href="@waitlist">Join the waitlist</a>'
     skip='Saltar al contenido' if es else 'Skip to content'
+    emlabel='Números de emergencia' if es else 'Emergency numbers'
     em=('<b>En una emergencia, llama al 911.</b> En EE. UU. puedes llamar o enviar un mensaje de texto al 988. <a href="@es-ayuda">Más líneas de ayuda</a>' if es else '<b>In an emergency, call 911.</b> In the U.S. you can call or text 988 for the Suicide and Crisis Lifeline. <a href="@resources">More help lines</a>')
     if slug=='search':
         idx=[]
@@ -70,6 +71,23 @@ def page(slug):
             txt=re.sub(r'\s+',' ',html.unescape(re.sub(r'<script.*?</script>|<[^>]+>',' ',b2,flags=re.S))).strip()
             idx.append({'t':m2['h1'] if s2!='home' else 'Home','d':m2['desc'],'u':url(s2,1),'x':txt[:6000]})
         body=body.replace('@INDEX@',json.dumps(idx).replace('</','<\\/'))
+    footer=(f'''<footer class="site"><div class="wrap">
+<div class="fcols">
+<div><a class="logo" href="@es">{SHIELD.format(w=27,h=32)}SafeSteps</a><p>Seguridad personal, gratis para todos.</p><p style="margin-top:14px">info@safesteps.app<br>4750 S 44th Pl, Phoenix, AZ 85040</p></div>
+<div><h2 class="fh">En español</h2><ul><li><a href="@es">Inicio</a></li><li><a href="@es-ayuda">Líneas de ayuda</a></li><li><a href="@es-privacidad">Promesa de privacidad</a></li><li><a href="@es-caminar-de-noche">Guía: caminar de noche</a></li><li><a href="@es-lista-de-espera">Lista de espera</a></li></ul></div>
+<div><h2 class="fh">In English</h2><ul lang="en"><li><a href="@home">Full site</a></li><li><a href="@features">Features</a></li><li><a href="@guides">Safety guides</a></li><li><a href="@privacy">Privacy policy</a></li><li><a href="@terms">Terms of use</a></li></ul></div>
+</div>
+<div class="fine"><p>© 2026 SafeSteps, Inc. Organización sin fines de lucro 501(c)(3).</p><p>Los nombres de productos y empresas que aparecen en este sitio pertenecen a sus propietarios y se usan solo con fines de identificación. No implican afiliación ni respaldo. SafeSteps es una organización independiente sin fines de lucro.</p></div>
+</div></footer>''' if es else f'''<footer class="site"><div class="wrap">
+<div class="fcols">
+<div><a class="logo" href="@home">{SHIELD.format(w=27,h=32)}SafeSteps</a><p>Personal safety, free for everyone.</p><p style="margin-top:14px">info@safesteps.app<br>4750 S 44th Pl, Phoenix, AZ 85040</p></div>
+<div><h2 class="fh">The app</h2><ul><li><a href="@features">Features</a></li><li><a href="@how-it-works">How it works</a></li><li><a href="@demo">Try the demo</a></li><li><a href="@app">Screens</a></li><li><a href="@who-its-for">Who it is for</a></li><li><a href="@cities">Launch cities</a></li><li><a href="@faq">FAQ</a></li><li><a href="@search">Search</a></li></ul></div>
+<div><h2 class="fh">Organization</h2><ul><li><a href="@about">About</a></li><li><a href="@agencies">For agencies</a></li><li><a href="@agency-faq">Agency FAQ</a></li><li><a href="@campus">Campus programs</a></li><li><a href="@safe-places">Safe-place partners</a></li><li><a href="@support">Support SafeSteps</a></li><li><a href="@volunteer">Volunteer</a></li><li><a href="@press">Press and brand</a></li><li><a href="@contact">Contact</a></li></ul></div>
+<div><h2 class="fh">Safety</h2><ul><li><a href="@safety">Our privacy promise</a></li><li><a href="@guides">Safety guides</a></li><li><a href="@safety-plan">Safety plan builder</a></li><li><a href="@safety-check">Safety check quiz</a></li><li><a href="@resources">Help lines</a></li><li><a href="@es" lang="es">Español</a></li><li><a href="@community-guidelines">Community guidelines</a></li></ul></div>
+<div><h2 class="fh">Legal</h2><ul><li><a href="@privacy">Privacy policy</a></li><li><a href="@terms">Terms of use</a></li><li><a href="@government-requests">Government requests</a></li><li><a href="@security">Security</a></li><li><a href="@accessibility">Accessibility</a></li></ul></div>
+</div>
+<div class="fine"><p>© 2026 SafeSteps, Inc. A 501(c)(3) nonprofit organization.</p><p>Product and company names shown on this site belong to their owners and are used for identification only. No affiliation or endorsement is implied. SafeSteps is an independent nonprofit.</p></div>
+</div></footer>''')
     doc=f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -101,25 +119,26 @@ def page(slug):
 <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav class="links" id="links" aria-label="Main">{navh}</nav>
 </div></header>
-<main id="main">
+<main id="main" tabindex="-1">
 {top}
 {body}
 </main>
-<div class="em911"><div class="wrap">{em}</div></div>
-<footer class="site"><div class="wrap">
-<div class="fcols">
-<div><a class="logo" href="@home">{SHIELD.format(w=27,h=32)}SafeSteps</a><p>Personal safety, free for everyone.</p><p style="margin-top:14px">info@safesteps.app<br>4750 S 44th Pl, Phoenix, AZ 85040</p></div>
-<div><h4>The app</h4><ul><li><a href="@features">Features</a></li><li><a href="@how-it-works">How it works</a></li><li><a href="@demo">Try the demo</a></li><li><a href="@app">Screens</a></li><li><a href="@who-its-for">Who it is for</a></li><li><a href="@cities">Launch cities</a></li><li><a href="@faq">FAQ</a></li><li><a href="@search">Search</a></li></ul></div>
-<div><h4>Organization</h4><ul><li><a href="@about">About</a></li><li><a href="@agencies">For agencies</a></li><li><a href="@agency-faq">Agency FAQ</a></li><li><a href="@campus">Campus programs</a></li><li><a href="@safe-places">Safe-place partners</a></li><li><a href="@support">Support SafeSteps</a></li><li><a href="@volunteer">Volunteer</a></li><li><a href="@press">Press and brand</a></li><li><a href="@contact">Contact</a></li></ul></div>
-<div><h4>Safety</h4><ul><li><a href="@safety">Our privacy promise</a></li><li><a href="@guides">Safety guides</a></li><li><a href="@safety-plan">Safety plan builder</a></li><li><a href="@safety-check">Safety check quiz</a></li><li><a href="@resources">Help lines</a></li><li><a href="@es" lang="es">Español</a></li><li><a href="@community-guidelines">Community guidelines</a></li></ul></div>
-<div><h4>Legal</h4><ul><li><a href="@privacy">Privacy policy</a></li><li><a href="@terms">Terms of use</a></li><li><a href="@government-requests">Government requests</a></li><li><a href="@security">Security</a></li><li><a href="@accessibility">Accessibility</a></li></ul></div>
-</div>
-<div class="fine"><p>© 2026 SafeSteps, Inc. A 501(c)(3) nonprofit organization.</p><p>Product and company names shown on this site belong to their owners and are used for identification only. No affiliation or endorsement is implied. SafeSteps is an independent nonprofit.</p></div>
-</div></footer>
+<aside class="em911" aria-label="{emlabel}"><div class="wrap">{em}</div></aside>
+{footer}
 <script src="@a/site.js" defer></script>
 </body>
 </html>
 '''
+    doc=re.sub(r'<button(?![^>]*\btype=)','<button type="button"',doc)
+    doc=re.sub(r'<input(?![^>]*\btype=)','<input type="text"',doc)
+    doc=doc.replace('<div class="tablewrap"','<div class="tablewrap" tabindex="0" role="region" aria-label="%s"'%('Tabla' if es else 'Table, scroll sideways if needed'))
+    def tw(m):
+        cols=len(re.findall(r'<th scope="col"',m.group(0).split('</thead>')[0]))
+        if cols<=2: return m.group(0).replace('<table','<table class="two"',1)
+        return '<p class="swipe">%s</p>'%('Desliza para ver toda la tabla' if es else 'Swipe sideways to see the whole table')+m.group(0)
+    doc=re.sub(r'<div class="tablewrap".*?</table></div>',tw,doc,flags=re.S)
+    doc=re.sub(r'<img class="screen" src="([^"]+)"([^>]*?) alt="([^"]*)"([^>]*)>',lambda m:'<a class="zoom" href="%s" target="_blank" rel="noopener" aria-label="%s: %s"><img class="screen" src="%s"%s alt="%s"%s></a>'%(m.group(1),'Abrir imagen más grande' if es else 'Open larger image',m.group(3),m.group(1),m.group(2),m.group(3),m.group(4)),doc)
+    doc=doc.replace('<th scope="col">&nbsp;</th>','<th scope="col"><span class="vh">Item</span></th>')
     return resolve(doc,depth)
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
