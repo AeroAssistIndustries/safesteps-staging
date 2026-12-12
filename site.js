@@ -78,3 +78,6 @@ if(!still&&'IntersectionObserver' in window){new IntersectionObserver(function(e
 (function(){var b=document.createElement('div');b.className='prog';b.setAttribute('aria-hidden','true');document.body.appendChild(b);
 function u(){var d=document.documentElement,m=d.scrollHeight-d.clientHeight;b.style.transform='scaleX('+(m>0?Math.min(1,d.scrollTop/m):0)+')'}
 window.addEventListener('scroll',u,{passive:true});u()})();
+
+(function(){var sw=[].slice.call(document.querySelectorAll('.swb')),s=document.getElementById('heroSlab');if(!sw.length||!s)return;
+sw.forEach(function(b){b.addEventListener('click',function(){sw.forEach(function(x){x.setAttribute('aria-pressed',x===b)});s.setAttribute('class','slab c-'+b.dataset.c)})})})();

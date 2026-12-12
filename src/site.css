@@ -634,3 +634,42 @@ main{min-height:78vh}
 .use{width:100%;height:auto;display:block;margin-bottom:16px;background:#F4F6F8;border-radius:18px}
 @media (max-width:980px){.views{grid-template-columns:repeat(2,minmax(0,1fr))}.finish{grid-column:1/-1}.uses{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.uses{grid-template-columns:minmax(0,1fr)}.views{gap:16px}}
+
+/* Slate colours and product page */
+.c-night{--b1:#2E456C;--b2:#16243B;--b3:#0B1524;--sd:#24365A;--st:#3A4D6C;--gr:#05090F;--hk:#8194B8;--lg:#F4F6F8;--lgs:#0E1B2E;--sos:#C8321E;--key:#465B7E;--led:#2BE8B0}
+.c-paper{--b1:#FFFFFF;--b2:#EEF1F5;--b3:#D8DEE6;--sd:#AEB8C6;--st:#BCC5D1;--gr:#7C8798;--hk:#9AA6B6;--lg:#0E1B2E;--lgs:#F4F6F8;--sos:#C8321E;--key:#BCC5D1;--led:#12B88A}
+.c-signal{--b1:#8AF7D8;--b2:#2BE8B0;--b3:#14BD8E;--sd:#0C8E6A;--st:#0FA57B;--gr:#0A6B55;--hk:#0E1B2E;--lg:#0E1B2E;--lgs:#2BE8B0;--sos:#C8321E;--key:#0FA57B;--led:#0E1B2E}
+.c-rescue{--b1:#EE5B45;--b2:#C8321E;--b3:#971F0F;--sd:#6E1409;--st:#7A1A0C;--gr:#5E1208;--hk:#F4F6F8;--lg:#F4F6F8;--lgs:#C8321E;--sos:#F4F6F8;--key:#971F0F;--led:#F4F6F8}
+.pick{flex-direction:column;align-items:center}
+.swbs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.swb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 9px;border-radius:999px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.swb span{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.75)}
+.swb:hover{border-color:rgba(255,255,255,.6)}
+.swb[aria-pressed="true"]{border-color:var(--amber);background:rgba(43,232,176,.16)}
+.pricetag{font-size:18px;color:var(--soft);margin-top:20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pricetag b{font-family:Sora,sans-serif;font-size:44px;line-height:1;color:#fff;letter-spacing:-.03em}
+.lineup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+.lineup figure{margin:0;border-radius:28px;padding:28px 16px 22px;text-align:center}
+.lineup .ln{background:#0A1322;color:#fff}.lineup .lp{background:#E3E7ED}.lineup .ls{background:#D5FBEF}.lineup .lr{background:#FBE3DE}
+.slabmini{width:min(100%,190px);height:auto;display:block;margin:0 auto}
+.lineup figcaption{margin-top:14px;font-size:15px;color:var(--mute)}.lineup .ln figcaption{color:var(--soft)}
+.lineup figcaption b{display:block;font-family:Sora,sans-serif;font-size:19px;color:var(--ink)}.lineup .ln figcaption b{color:#fff}
+.xpanel{background:#070E1A;border-radius:32px;padding:28px 18px 18px;margin-top:36px;overflow-x:auto;background-image:radial-gradient(60% 80% at 20% 0%,rgba(47,107,255,.28),transparent 70%),radial-gradient(50% 70% at 100% 100%,rgba(43,232,176,.16),transparent 70%)}
+.xview{display:block;width:100%;min-width:640px;height:auto}
+.xpanel:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.parts.layers{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:26px}
+.parts.layers li{padding-left:0;padding-top:42px}
+.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px}
+.g4.box{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.buy .big{font-family:Sora,sans-serif;font-weight:700;font-size:clamp(84px,12vw,150px);line-height:.9;letter-spacing:-.05em;margin:6px 0 18px}
+.buy h2{font-size:clamp(26px,3vw,36px)}
+.finish dl{font-size:14.5px;gap:7px 16px}
+@media (max-width:980px){.lineup{grid-template-columns:repeat(2,minmax(0,1fr))}.parts.layers{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.t4,.g4.box{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.parts.layers{grid-template-columns:minmax(0,1fr)}.parts.layers li{padding:0 0 0 44px}.g4.box{grid-template-columns:minmax(0,1fr)}.lineup{gap:10px}.lineup figure{padding:20px 10px 16px}}
+
+.lineup figcaption em{display:block;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:8px;color:var(--amberd)}
+.lineup .ln figcaption em{color:var(--amber)}
+.tvwrap{max-width:880px;margin:44px auto 0}.tvv{display:block;width:100%;height:auto}
+.portsfig{display:flex;justify-content:center}.portsv{width:min(100%,520px);height:auto}
+.fx .list li b{color:#fff}
+@media (max-width:980px){.split>.portsfig{order:2}}
