@@ -673,3 +673,5 @@ main{min-height:78vh}
 .portsfig{display:flex;justify-content:center}.portsv{width:min(100%,520px);height:auto}
 .fx .list li b{color:#fff}
 @media (max-width:980px){.split>.portsfig{order:2}}
+.links a{white-space:nowrap}
+@media (min-width:981px) and (max-width:1180px){.links{gap:14px}.links a{font-size:14px}.links .nw{display:none}.links .btn{padding:0 16px;min-height:44px;font-size:14.5px}.links a[lang]{padding:5px 10px}}
