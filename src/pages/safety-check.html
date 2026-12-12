@@ -33,7 +33,7 @@ lede: Ten yes-or-no questions. You get a short list of what to fix this week. No
 </div></section>
 <script>
 (function(){var f=document.getElementById('quiz'),items=[].slice.call(f.querySelectorAll('.qlist li'));
-items.forEach(function(li,i){var d=document.createElement('div');d.className='yn';['Yes','No'].forEach(function(v){var id='q'+i+v,l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.value=v;r.id=id;l.appendChild(r);l.appendChild(document.createTextNode(' '+v));d.appendChild(l)});li.appendChild(d)});
+items.forEach(function(li,i){var d=document.createElement('div');d.className='yn';['Yes','No'].forEach(function(v){var id='q'+i+v,l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.value=v;r.id=id;r.addEventListener('change',function(){[].forEach.call(d.children,function(x){x.classList.toggle('on',x.firstChild.checked)})});l.appendChild(r);l.appendChild(document.createTextNode(' '+v));d.appendChild(l)});li.appendChild(d)});
 f.addEventListener('submit',function(e){e.preventDefault();var yes=0,todo=[],un=0;
 items.forEach(function(li,i){var c=f.querySelector('input[name="q'+i+'"]:checked');if(!c){un++;return}if(c.value==='Yes')yes++;else todo.push(li)});
 var h=document.getElementById('qhead'),b=document.getElementById('qbody');
