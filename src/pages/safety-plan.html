@@ -1,0 +1,54 @@
+title: Personal Safety Plan Builder | Free Tool from SafeSteps
+desc: Build a one-page personal safety plan in five minutes: your contacts, code word, safe stops and what happens if you miss a check-in. Free and private.
+kicker: Free tool
+h1: Build your safety plan in five minutes.
+lede: A plan you make on a calm afternoon is worth more than a decision made at midnight. Fill in what applies, skip what does not, then print it or copy it.
+---
+<section><div class="wrap">
+<div class="callout" style="margin-top:0"><b>Private by design.</b> Nothing you type here is sent to SafeSteps or anyone else, and nothing is saved. Close the page and it is gone.</div>
+<div class="split top" style="margin-top:36px">
+<div class="panel">
+<form class="form" id="plan" novalidate>
+<h3>You</h3>
+<div><label for="p-name">Your first name</label><input id="p-name" data-k="name" autocomplete="off"></div>
+<h3 style="margin-top:12px">People who should know</h3>
+<div><label for="p-c1">First contact (name and phone)</label><input id="p-c1" data-k="c1" autocomplete="off" placeholder="For example: Maya, 602-555-0134"></div>
+<div><label for="p-c2">Second contact</label><input id="p-c2" data-k="c2" autocomplete="off"></div>
+<div><label for="p-c3">Third contact</label><input id="p-c3" data-k="c3" autocomplete="off"></div>
+<div><label for="p-code">Our code word</label><input id="p-code" data-k="code" autocomplete="off" placeholder="An ordinary word that means: I need help"></div>
+<h3 style="margin-top:12px">Places</h3>
+<div><label for="p-s1">Safe stop near home</label><input id="p-s1" data-k="s1" autocomplete="off" placeholder="A staffed place that is open late"></div>
+<div><label for="p-s2">Safe stop near work or school</label><input id="p-s2" data-k="s2" autocomplete="off"></div>
+<div><label for="p-route">My usual route home</label><input id="p-route" data-k="route" autocomplete="off"></div>
+<h3 style="margin-top:12px">Numbers</h3>
+<div><label for="p-ne">Local police non-emergency number</label><input id="p-ne" data-k="ne" autocomplete="off" inputmode="tel"></div>
+<div><label for="p-cs">Campus or workplace security</label><input id="p-cs" data-k="cs" autocomplete="off" inputmode="tel"></div>
+<h3 style="margin-top:12px">If I miss a check-in</h3>
+<div><label for="p-wait">My contacts should wait</label><select id="p-wait" data-k="wait"><option>15 minutes</option><option>30 minutes</option><option>1 hour</option></select></div>
+<div><label for="p-then">Then they should</label><select id="p-then" data-k="then"><option>Call me, then call my other contacts</option><option>Call me, then come to my last known location</option><option>Call me, then call 911</option></select></div>
+<div><label for="p-note">Anything else they should know (optional)</label><textarea id="p-note" data-k="note"></textarea></div>
+</form>
+</div>
+<div style="position:sticky;top:92px">
+<div class="panel" id="planout" aria-live="polite">
+<p class="kick">Your plan</p>
+<h2 id="po-title" style="font-size:28px">My safety plan</h2>
+<div id="po-body" class="prose" style="margin-top:18px"></div>
+</div>
+<div class="cta" style="margin-top:16px"><button class="btn inkb" id="planprint" type="button">Print</button><button class="btn line" id="plancopy" type="button">Copy as text</button></div>
+<p class="note" id="plannote" role="status"></p>
+</div>
+</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<p class="kick">Using your plan</p>
+<h2>Three things to do with it.</h2>
+<div class="g3">
+<div class="card"><h3>Share it</h3><p>Send it to the contacts you named, and talk it through once. A plan nobody else has read is a list.</p></div>
+<div class="card"><h3>Keep a copy on paper</h3><p>In your bag or by the door. Phones die at the wrong moment.</p></div>
+<div class="card"><h3>Revisit it</h3><p>When you move, change jobs or change who you rely on.</p></div>
+</div>
+<p style="margin-top:32px"><a class="more" href="@safety-check">Take the two-minute safety check</a></p>
+<p style="margin-top:14px"><a class="more" href="@guide-helping-a-friend">Send your contacts the trusted-contact guide</a></p>
+</div></section>

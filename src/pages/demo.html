@@ -1,0 +1,93 @@
+title: Try the SafeSteps Demo | Press SOS and Start a Walk
+desc: An interactive demo of SafeSteps: press the SOS button, start a monitored walk home and see what your trusted contact receives.
+kicker: Interactive demo
+h1: Try it. Press the button.
+lede: This is a simulation that runs in your browser. No alert is sent to anyone, and nothing you do here is recorded.
+---
+<section><div class="wrap">
+<div class="demo">
+<div class="dphone" aria-label="SafeSteps demo phone">
+<div class="dbar"><svg aria-hidden="true" viewBox="12 6 76 90" width="20" height="24"><path d="M50 10 84 21v27c0 21-14 35-34 43-20-8-34-22-34-43V21z" fill="#0E1B2E"/><path d="M41 76C41 64 59 64 59 52S41 40 41 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="27" r="7" fill="#FFB238"/></svg><b>SafeSteps</b><span class="dpill" id="d-status">You are safe</span></div>
+
+<div class="dview" id="v-home">
+<p class="dhi">Good evening.</p>
+<button class="dsos" id="d-sos" type="button"><b>SOS</b><span>Tap to send an alert</span></button>
+<button class="dbtn" id="d-walk" type="button">Start Walk With Me</button>
+<p class="dsmall">Trusted contacts: Maya, Sam</p>
+</div>
+
+<div class="dview" id="v-count" hidden>
+<p class="dhi">Sending alert in</p>
+<p class="dnum" id="d-n" aria-live="assertive">5</p>
+<button class="dbtn line" id="d-cancel" type="button">Cancel</button>
+<p class="dsmall">Cancel if this was a mistake.</p>
+</div>
+
+<div class="dview" id="v-sent" hidden>
+<p class="dhi">Help is being notified.</p>
+<ul class="dlist" id="d-notify">
+<li data-t="600">911 dispatch<span>Sending</span></li>
+<li data-t="1400">Maya<span>Sending</span></li>
+<li data-t="2200">Sam<span>Sending</span></li>
+</ul>
+<p class="dsmall">Nearest safe place: Corner Pharmacy, 2 min walk</p>
+<button class="dbtn" id="d-safe" type="button">I am safe now</button>
+</div>
+
+<div class="dview" id="v-walk" hidden>
+<p class="dhi">Walking home</p>
+<div class="droute"><div class="dprog" id="d-prog"></div><span class="ddot" id="d-dot"></span></div>
+<p class="dsmall" id="d-eta">Arriving in 12 min</p>
+<div class="dask" id="d-ask" hidden><b>You stopped moving. Are you okay?</b><div><button class="dbtn sm" id="d-yes" type="button">Yes, I am fine</button></div><p class="dsmall" id="d-askt">Alerting your contacts in 8</p></div>
+<button class="dbtn line" id="d-end" type="button">End walk</button>
+</div>
+</div>
+
+<div class="dside">
+<p class="kick">What Maya sees</p>
+<h2 style="font-size:28px">Your trusted contact's phone</h2>
+<ul class="dlog" id="d-log" aria-live="polite"><li class="mute">Nothing yet. Maya only hears from SafeSteps when you share a trip or need help.</li></ul>
+<div class="cta" style="margin-top:20px"><button class="btn line sm" id="d-reset" type="button">Reset the demo</button></div>
+<div class="callout" style="margin-top:28px"><b>Things to try.</b> Press SOS and cancel in time. Press it and let it send. Start a walk and ignore the "Are you okay?" prompt.</div>
+</div>
+</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<p class="kick">What you just saw</p>
+<h2>Three ideas behind the design.</h2>
+<div class="g3">
+<div class="card"><h3>A countdown, not a confirmation box</h3><p>In an emergency you may only manage one tap. The countdown protects against mistakes without asking a second question.</p></div>
+<div class="card"><h3>Silence is a signal</h3><p>If you stop responding on a walk, the app treats that as information and tells the people you chose.</p></div>
+<div class="card"><h3>Quiet when things are fine</h3><p>Your contacts hear from SafeSteps when you start, when you arrive, and when something is wrong. Nothing else.</p></div>
+</div>
+<div class="cta" style="margin-top:32px"><a class="btn inkb" href="@waitlist">Join the waitlist</a><a class="btn line" href="@how-it-works">How it works in detail</a></div>
+</div></section>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},views=['home','count','sent','walk'],T=[],log=$('d-log'),st=$('d-status');
+function clear(){T.forEach(function(t){clearTimeout(t);clearInterval(t)});T=[]}
+function show(v){views.forEach(function(x){$('v-'+x).hidden=x!==v})}
+function say(t,c){var e=log.querySelector('.mute');if(e)e.remove();var li=document.createElement('li');if(c)li.className=c;var b=document.createElement('b');b.textContent='SafeSteps';var s=document.createElement('span');s.textContent=t;li.appendChild(b);li.appendChild(s);log.insertBefore(li,log.firstChild)}
+function status(t,c){st.textContent=t;st.className='dpill'+(c?' '+c:'')}
+function home(){clear();show('home');status('You are safe')}
+$('d-sos').onclick=function(){clear();show('count');status('Alert pending','warn');var n=5;$('d-n').textContent=n;
+T.push(setInterval(function(){n--;$('d-n').textContent=n;if(n<=0){clear();sent()}},1000))};
+$('d-cancel').onclick=function(){home();say('No alert was sent. A countdown was cancelled.','ok')};
+function sent(){show('sent');status('Alert active','bad');[].forEach.call($('d-notify').children,function(li){li.className='';li.lastChild.textContent='Sending';
+T.push(setTimeout(function(){li.className='done';li.lastChild.textContent='Notified'},+li.dataset.t))});
+T.push(setTimeout(function(){say('EMERGENCY: your contact pressed SOS. Location: 5th St and Pine. Tap to call or view map.','bad')},1400))}
+$('d-safe').onclick=function(){home();say('Your contact has marked themselves safe.','ok')};
+$('d-walk').onclick=function(){clear();show('walk');status('Trip shared');$('d-ask').hidden=true;var p=0;say('Your contact started a walk home. Expected in 12 minutes. Tap to follow.');
+function tick(){p+=2;$('d-prog').style.width=p+'%';$('d-dot').style.left=p+'%';$('d-eta').textContent='Arriving in '+Math.max(1,Math.round(12*(100-p)/100))+' min';
+if(p===46){clear();ask(function(){T.push(setInterval(tick,180))});return}
+if(p>=100){clear();say('Your contact arrived home safely.','ok');status('Arrived');T.push(setTimeout(home,1600))}}
+T.push(setInterval(tick,180))};
+function ask(resume){$('d-ask').hidden=false;status('Checking on you','warn');var n=8;$('d-askt').textContent='Alerting your contacts in '+n;
+$('d-yes').onclick=function(){clear();$('d-ask').hidden=true;status('Trip shared');resume()};
+T.push(setInterval(function(){n--;$('d-askt').textContent='Alerting your contacts in '+n;if(n<=0){clear();$('d-ask').hidden=true;status('Contacts alerted','bad');$('d-eta').textContent='No response. Contacts alerted.';
+say('Your contact stopped moving and did not respond. Last location: 5th St and Pine. Tap to call, or request emergency help.','bad')}},1000))}
+$('d-end').onclick=function(){home();say('Your contact ended their walk.')};
+$('d-reset').onclick=function(){home();log.innerHTML='<li class="mute">Nothing yet. Maya only hears from SafeSteps when you share a trip or need help.</li>'};
+})();
+</script>

@@ -1,0 +1,53 @@
+(function(){
+var m=document.getElementById('menu'),l=document.getElementById('links');
+if(m){m.addEventListener('click',function(){var o=l.classList.toggle('open');m.setAttribute('aria-expanded',o)});}
+var tabs=[].slice.call(document.querySelectorAll('.tab')),img=document.getElementById('stageimg');
+tabs.forEach(function(t,i){
+t.addEventListener('click',function(){tabs.forEach(function(x){x.setAttribute('aria-selected',x===t)});img.src=t.dataset.img;img.alt=t.dataset.alt});
+t.addEventListener('keydown',function(e){var d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click()}});
+});
+[].forEach.call(document.querySelectorAll('form[data-mail]'),function(f){
+var note=f.parentNode.querySelector('.note');
+f.addEventListener('submit',function(e){e.preventDefault();
+var lines=[],ok=true;
+[].forEach.call(f.elements,function(el){if(!el.name)return;var v=(el.value||'').trim();
+if(el.required&&!v)ok=false;
+if(el.type==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))ok=false;
+if(v)lines.push(el.dataset.label+': '+v)});
+if(!ok){note.textContent=f.dataset.err||'Please fill in the required fields with a valid email.';return}
+note.textContent=f.dataset.ok||'Opening your email app to send this to info@safesteps.app.';
+window.location.href='mailto:info@safesteps.app?subject='+encodeURIComponent(f.dataset.mail)+'&body='+encodeURIComponent(lines.join('\n'))})});
+var q=document.getElementById('faqsearch');
+if(q){q.addEventListener('input',function(){var v=q.value.toLowerCase();[].forEach.call(document.querySelectorAll('.faq details'),function(d){d.hidden=v&&d.textContent.toLowerCase().indexOf(v)<0})})}
+var pf=document.getElementById('plan');
+if(pf){var pb=document.getElementById('po-body'),pt=document.getElementById('po-title'),pn=document.getElementById('plannote');
+var esc=function(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var val=function(k){var e=pf.querySelector('[data-k="'+k+'"]');return e?e.value.trim():''};
+var rows=function(){var r=[],c=[val('c1'),val('c2'),val('c3')].filter(Boolean);
+if(c.length)r.push(['If something is wrong, contact',c]);
+if(val('code'))r.push(['Our code word',[val('code')+' (means: I need help and cannot say so)']]);
+var s=[val('s1'),val('s2')].filter(Boolean);if(s.length)r.push(['My safe stops',s]);
+if(val('route'))r.push(['My usual route home',[val('route')]]);
+var n=[];if(val('ne'))n.push('Police non-emergency: '+val('ne'));if(val('cs'))n.push('Campus or workplace security: '+val('cs'));n.push('Emergency: 911');r.push(['Numbers',n]);
+r.push(['If I miss a check-in',['Wait '+val('wait')+'.',val('then')+'.']]);
+if(val('note'))r.push(['Also',[val('note')]]);return r};
+var draw=function(){pt.textContent=(val('name')?val('name')+"'s":'My')+' safety plan';
+pb.innerHTML=rows().map(function(x){return '<h3>'+esc(x[0])+'</h3><ul>'+x[1].map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'}).join('')};
+pf.addEventListener('input',draw);pf.addEventListener('submit',function(e){e.preventDefault()});draw();
+document.getElementById('plancopy').addEventListener('click',function(){var t=pt.textContent+'\n\n'+rows().map(function(x){return x[0]+'\n'+x[1].map(function(i){return '- '+i}).join('\n')}).join('\n\n');
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){pn.textContent='Copied. Paste it into a message to your contacts.'},function(){pn.textContent='Copy was blocked. Select the plan text and copy it by hand.'})}else{pn.textContent='Select the plan text and copy it by hand.'}});
+document.getElementById('planprint').addEventListener('click',function(){try{window.print()}catch(e){pn.textContent='Printing is not available here. Use Copy as text.'}});}
+var sq=document.getElementById('sq');
+if(sq&&window.SS_INDEX){var sr=document.getElementById('sres'),sc=document.getElementById('scount');
+var e2=function(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var run=function(){var q=sq.value.trim().toLowerCase();if(q.length<2){sr.innerHTML='';sc.textContent='';return}
+var w=q.split(/\s+/),res=[];window.SS_INDEX.forEach(function(p){var t=p.t.toLowerCase(),d=p.d.toLowerCase(),x=p.x.toLowerCase(),sco=0,all=true;
+w.forEach(function(k){var h=0;if(t.indexOf(k)>=0)h+=10;if(d.indexOf(k)>=0)h+=4;if(x.indexOf(k)>=0)h+=1;if(!h)all=false;sco+=h});if(all)res.push([sco,p])});
+res.sort(function(a,b){return b[0]-a[0]});sc.textContent=res.length+(res.length===1?' page':' pages')+' found';
+sr.innerHTML=res.slice(0,12).map(function(r){return '<a class="card" href="'+r[1].u+'"><h3>'+e2(r[1].t)+'</h3><p>'+e2(r[1].d)+'</p></a>'}).join('')};
+sq.addEventListener('input',run);var m0=/[?&]q=([^&]+)/.exec(location.search);if(m0){sq.value=decodeURIComponent(m0[1].replace(/\+/g,' '));run()}}
+var els=document.querySelectorAll('.card,.stat,.prom>div,.steps li,.tl li');
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.1});
+[].forEach.call(els,function(el){el.classList.add('rv');io.observe(el)});}
+})();

@@ -1,0 +1,46 @@
+title: Personal Safety Check | 2-Minute Quiz from SafeSteps
+desc: A two-minute personal safety check: ten yes-or-no questions and a short list of things worth fixing this week. Free and private.
+kicker: Free tool
+h1: How ready are you? A two-minute check.
+lede: Ten yes-or-no questions. You get a short list of what to fix this week. Nothing is sent or saved.
+---
+<section><div class="wrap split top">
+<div class="panel">
+<form id="quiz" novalidate>
+<ol class="qlist">
+<li data-tip="Tell one person your route and arrival time when you travel alone at night."><a class="how" href="@guide-walking-at-night" hidden>How</a><p>When I travel alone at night, someone knows my route and when to expect me.</p></li>
+<li data-tip="Agree a code word with someone you trust."><a class="how" href="@safety-plan" hidden>How</a><p>I have a code word with someone I trust.</p></li>
+<li data-tip="Set up emergency contacts and medical ID in your phone's settings, so they show on the lock screen."><a class="how" href="@guides" hidden>How</a><p>My phone has emergency contacts set up on the lock screen.</p></li>
+<li data-tip="Learn how to trigger your phone's built-in emergency SOS without unlocking it."><a class="how" href="@guides" hidden>How</a><p>I know how to call emergency services from my phone without unlocking it.</p></li>
+<li data-tip="Pick two staffed, late-opening places on your usual route home."><a class="how" href="@safety-plan" hidden>How</a><p>I know two places on my way home where I could walk in and wait.</p></li>
+<li data-tip="Keep your phone above 20% when you are out, or carry a small power bank."><a class="how" href="@guide-walking-at-night" hidden>How</a><p>I usually leave with enough battery for the trip and a call.</p></li>
+<li data-tip="Check the plate, car, driver and name before getting into any ride."><a class="how" href="@guide-rideshare" hidden>How</a><p>I check the plate and the driver before I get into a ride.</p></li>
+<li data-tip="Save your local police non-emergency number and your campus or workplace security number."><a class="how" href="@safety-plan" hidden>How</a><p>I have my local non-emergency police number saved.</p></li>
+<li data-tip="Check your social and fitness apps so they do not show where you live or where you are right now."><a class="how" href="@guide-running" hidden>How</a><p>My social and fitness apps do not show my home or live location publicly.</p></li>
+<li data-tip="Talk with the people who would be called about what you want them to do."><a class="how" href="@guide-helping-a-friend" hidden>How</a><p>The people I would call know what I would want them to do.</p></li>
+</ol>
+<button class="btn inkb" type="submit">See my results</button>
+</form>
+</div>
+<div style="position:sticky;top:92px">
+<div class="panel" id="qres" aria-live="polite">
+<p class="kick">Your results</p>
+<h2 style="font-size:28px" id="qhead">Answer the questions to see your list.</h2>
+<div class="prose" id="qbody" style="margin-top:14px"></div>
+</div>
+<p style="margin-top:16px;color:var(--mute);font-size:15px">This is a self-check, not an assessment. Nobody is to blame for someone else's choice to harm them.</p>
+</div>
+</div></section>
+<script>
+(function(){var f=document.getElementById('quiz'),items=[].slice.call(f.querySelectorAll('.qlist li'));
+items.forEach(function(li,i){var d=document.createElement('div');d.className='yn';['Yes','No'].forEach(function(v){var id='q'+i+v,l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.value=v;r.id=id;l.appendChild(r);l.appendChild(document.createTextNode(' '+v));d.appendChild(l)});li.appendChild(d)});
+f.addEventListener('submit',function(e){e.preventDefault();var yes=0,todo=[],un=0;
+items.forEach(function(li,i){var c=f.querySelector('input[name="q'+i+'"]:checked');if(!c){un++;return}if(c.value==='Yes')yes++;else todo.push(li)});
+var h=document.getElementById('qhead'),b=document.getElementById('qbody');
+if(un){h.textContent='Answer all ten questions first.';b.textContent='';return}
+h.textContent=yes+' out of 10. '+(yes>=9?'You are well prepared.':yes>=6?'A solid base, with a few gaps.':'A good moment to set a few things up.');
+b.innerHTML='';if(!todo.length){var p=document.createElement('p');p.textContent='Nothing to fix. Consider sharing your plan with the people in it.';b.appendChild(p);return}
+var hh=document.createElement('h3');hh.textContent='Worth doing this week';b.appendChild(hh);var ul=document.createElement('ul');
+todo.forEach(function(li){var x=document.createElement('li');x.appendChild(document.createTextNode(li.dataset.tip+' '));var a=document.createElement('a');a.href=li.querySelector('a.how').getAttribute('href');a.textContent='How';x.appendChild(a);ul.appendChild(x)});b.appendChild(ul)});
+})();
+</script>

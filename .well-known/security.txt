@@ -1,0 +1,3 @@
+Contact: mailto:info@safesteps.app
+Policy: https://aeroassistindustries.github.io/safesteps-staging/security/
+Preferred-Languages: en, es
