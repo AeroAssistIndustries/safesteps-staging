@@ -1,44 +1,44 @@
 import asyncio,os
 from playwright.async_api import async_playwright
 F='/home/claude/ss/web/src/fonts/'
-SH='<svg viewBox="12 6 76 90" width="{w}" height="{h}"><path d="M50 10 84 21v27c0 21-14 35-34 43-20-8-34-22-34-43V21z" fill="#0E1B2E"/><path d="M41 76C41 64 59 64 59 52S41 40 41 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="27" r="7" fill="#FFB238"/></svg>'
+SH='<svg viewBox="12 6 76 90" width="{w}" height="{h}"><path d="M50 10 84 21v27c0 21-14 35-34 43-20-8-34-22-34-43V21z" fill="#0E1B2E"/><path d="M41 76C41 64 59 64 59 52S41 40 41 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="27" r="7" fill="#2BE8B0"/></svg>'
 def ic(d,s=22,c='currentColor'): return f'<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="none" stroke="{c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{d}</svg>'
 I=dict(pin='<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',route='<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',shield='<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',people='<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 6"/>',bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',flag='<path d="M5 21V4h11l-2 4 2 4H5"/>',home='<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',phone='<path d="M6 3h3l2 5-2 1a12 12 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z"/>',msg='<path d="M4 5h16v11H9l-5 4z"/>',user='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',heart='<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>',car='<path d="M5 16l1.500-5h11L19 16M4 16h16v3H4z"/><circle cx="8" cy="19" r="1.500"/><circle cx="16" cy="19" r="1.500"/>',bed='<path d="M3 18v-7h13a4 4 0 0 1 4 4v3M3 14h17M3 20v-2M20 20v-2"/><circle cx="7" cy="9" r="2"/>',check='<path d="M5 12l5 5 9-10"/>',clock='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',vol='<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>',mute='<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l4 6M21 9l-4 6"/>',plus='<path d="M12 5v14M5 12h14"/>',chev='<path d="M9 6l6 6-6 6"/>')
 for k in I: I[k]=I[k].replace('.500','.5')
 CSS=f'''@font-face{{font-family:Sora;font-weight:600;src:url(file://{F}sora-latin-600-normal.woff2)}}@font-face{{font-family:Sora;font-weight:700;src:url(file://{F}sora-latin-700-normal.woff2)}}
 @font-face{{font-family:Inter;font-weight:400;src:url(file://{F}inter-latin-400-normal.woff2)}}@font-face{{font-family:Inter;font-weight:500;src:url(file://{F}inter-latin-500-normal.woff2)}}@font-face{{font-family:Inter;font-weight:600;src:url(file://{F}inter-latin-600-normal.woff2)}}
 *{{box-sizing:border-box}}body{{margin:0;background:#fff;width:390px;height:693px;font-family:Inter,sans-serif;color:#0E1B2E;font-size:13px;line-height:1.35}}
-.ph{{position:absolute;left:34px;top:8px;width:322px;height:677px;border:9px solid #0E1B2E;border-radius:44px;background:#F7F4EC;overflow:hidden;display:flex;flex-direction:column}}
+.ph{{position:absolute;left:34px;top:8px;width:322px;height:677px;border:9px solid #0E1B2E;border-radius:44px;background:#F4F6F8;overflow:hidden;display:flex;flex-direction:column}}
 .notch{{position:absolute;left:50%;top:7px;width:84px;height:20px;border-radius:12px;background:#0E1B2E;transform:translateX(-50%)}}
 .top{{display:flex;align-items:center;gap:7px;padding:38px 16px 10px;font-family:Sora;font-weight:700;font-size:15px}}
 .top .r{{margin-left:auto;display:flex;gap:10px;color:#3D4858}}
 .bd{{flex:1;padding:4px 16px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}}
 h1{{font-family:Sora;font-weight:700;font-size:19px;margin:0;letter-spacing:-.3px}}h2{{font-family:Sora;font-weight:600;font-size:14px;margin:0}}
 .mu{{color:#3D4858}}.sm{{font-size:11.5px}}
-.card{{background:#FFFDF8;border:1px solid #DED8C8;border-radius:16px;padding:12px}}
+.card{{background:#FFFFFF;border:1px solid #DCE1E8;border-radius:16px;padding:12px}}
 .row{{display:flex;align-items:center;gap:10px}}.sp{{margin-left:auto}}
-.tabs{{display:flex;justify-content:space-around;padding:8px 6px 16px;background:#FFFDF8;border-top:1px solid #DED8C8;color:#6B7686;font-size:10px;font-weight:500}}
+.tabs{{display:flex;justify-content:space-around;padding:8px 6px 16px;background:#FFFFFF;border-top:1px solid #DCE1E8;color:#6B7686;font-size:10px;font-weight:500}}
 .tabs div{{display:flex;flex-direction:column;align-items:center;gap:2px}}.tabs .on{{color:#0E1B2E;font-weight:600}}
 .sos{{width:168px;height:168px;border-radius:50%;background:#C8321E;border:10px solid #F6C9C1;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:4px auto}}
 .sos b{{font-family:Sora;font-size:42px;line-height:1}}.sos span{{font-size:11px}}
-.g2{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.tile{{background:#FFFDF8;border:1px solid #DED8C8;border-radius:14px;padding:10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}}
-.icb{{width:32px;height:32px;border-radius:10px;background:#FFB238;display:flex;align-items:center;justify-content:center;flex:none}}.icb.ink{{background:#0E1B2E;color:#fff}}.icb.red{{background:#FBD9D3;color:#C8321E}}.icb.gr{{background:#DFF3E7;color:#0B4F2C}}
-.pill{{white-space:nowrap;flex:none;font-size:10.5px;font-weight:600;border-radius:99px;padding:3px 9px;background:#DFF3E7;color:#0B4F2C}}.pill.a{{background:#FFE9BF;color:#5C3D00}}.pill.r{{background:#FBD9D3;color:#7A1A0C}}
-.btn{{height:44px;border-radius:13px;background:#0E1B2E;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}}.btn.l{{background:transparent;border:2px solid #0E1B2E;color:#0E1B2E}}.btn.am{{background:#FFB238;color:#0E1B2E}}.btn.rd{{background:#C8321E}}
-.av{{width:36px;height:36px;border-radius:50%;background:#0E1B2E;color:#fff;font-family:Sora;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}}.av.a{{background:#FFB238;color:#0E1B2E}}.av.s{{width:26px;height:26px;font-size:9px;letter-spacing:-.3px;border:2px solid #FFFDF8;margin-left:-8px}}
-.cir{{width:30px;height:30px;border-radius:50%;border:1px solid #DED8C8;display:flex;align-items:center;justify-content:center;background:#fff}}
-.map{{border-radius:16px;overflow:hidden;border:1px solid #DED8C8;background:#EDE8DC}}
-.chip{{border:1.5px solid #DED8C8;border-radius:99px;padding:6px 11px;font-weight:600;font-size:11.5px;background:#FFFDF8}}.chip.on{{background:#0E1B2E;color:#fff;border-color:#0E1B2E}}
-.tg{{width:38px;height:22px;border-radius:99px;background:#0E1B2E;position:relative;flex:none}}.tg::after{{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#FFB238}}.tg.off{{background:#C9D1DC}}.tg.off::after{{right:auto;left:3px;background:#fff}}
-.ln{{border-top:1px solid #E9E3D5;padding-top:9px}}.field{{border:1.5px solid #DED8C8;border-radius:12px;background:#fff;padding:10px;color:#6B7686}}
+.g2{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}.tile{{background:#FFFFFF;border:1px solid #DCE1E8;border-radius:14px;padding:10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}}
+.icb{{width:32px;height:32px;border-radius:10px;background:#2BE8B0;display:flex;align-items:center;justify-content:center;flex:none}}.icb.ink{{background:#0E1B2E;color:#fff}}.icb.red{{background:#FBD9D3;color:#C8321E}}.icb.gr{{background:#DFF3E7;color:#0B4F2C}}
+.pill{{white-space:nowrap;flex:none;font-size:10.5px;font-weight:600;border-radius:99px;padding:3px 9px;background:#DFF3E7;color:#0B4F2C}}.pill.a{{background:#CFF8EA;color:#064E3E}}.pill.r{{background:#FBD9D3;color:#7A1A0C}}
+.btn{{height:44px;border-radius:13px;background:#0E1B2E;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}}.btn.l{{background:transparent;border:2px solid #0E1B2E;color:#0E1B2E}}.btn.am{{background:#2BE8B0;color:#0E1B2E}}.btn.rd{{background:#C8321E}}
+.av{{width:36px;height:36px;border-radius:50%;background:#0E1B2E;color:#fff;font-family:Sora;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}}.av.a{{background:#2BE8B0;color:#0E1B2E}}.av.s{{width:26px;height:26px;font-size:9px;letter-spacing:-.3px;border:2px solid #FFFFFF;margin-left:-8px}}
+.cir{{width:30px;height:30px;border-radius:50%;border:1px solid #DCE1E8;display:flex;align-items:center;justify-content:center;background:#fff}}
+.map{{border-radius:16px;overflow:hidden;border:1px solid #DCE1E8;background:#E9EDF2}}
+.chip{{border:1.5px solid #DCE1E8;border-radius:99px;padding:6px 11px;font-weight:600;font-size:11.5px;background:#FFFFFF}}.chip.on{{background:#0E1B2E;color:#fff;border-color:#0E1B2E}}
+.tg{{width:38px;height:22px;border-radius:99px;background:#0E1B2E;position:relative;flex:none}}.tg::after{{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#2BE8B0}}.tg.off{{background:#C9D1DC}}.tg.off::after{{right:auto;left:3px;background:#fff}}
+.ln{{border-top:1px solid #E3E7ED;padding-top:9px}}.field{{border:1.5px solid #DCE1E8;border-radius:12px;background:#fff;padding:10px;color:#6B7686}}
 '''
 def mapsvg(h,route=True,pins=()):
     g=''.join(f'<path d="M0 {y}h300" />' for y in range(20,h,38))+''.join(f'<path d="M{x} 0v{h}"/>' for x in range(24,300,46))
     blocks=''.join(f'<rect x="{x+6}" y="{y+6}" width="34" height="26" rx="4" fill="#E3DDCF"/>' for x in range(24,260,46) for y in range(20,h-30,38) if (x*7+y*3)%5!=0)
     park=f'<rect x="168" y="{h-80}" width="80" height="64" rx="8" fill="#CFE3CF"/>'
-    r=f'<path d="M24 {h-18}H116V{h-94}H208V58H254" fill="none" stroke="#FFB238" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="{h-18}" r="7" fill="#fff" stroke="#0E1B2E" stroke-width="4"/><circle cx="254" cy="58" r="9" fill="#0E1B2E"/><circle cx="254" cy="58" r="3.5" fill="#FFB238"/><circle cx="116" cy="{h-60}" r="8" fill="#2563EB" stroke="#fff" stroke-width="3"/>' if route else '<circle cx="150" cy="%d" r="26" fill="#2563EB" opacity=".15"/><circle cx="150" cy="%d" r="8" fill="#2563EB" stroke="#fff" stroke-width="3"/>'%(h//2,h//2)
+    r=f'<path d="M24 {h-18}H116V{h-94}H208V58H254" fill="none" stroke="#2BE8B0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="{h-18}" r="7" fill="#fff" stroke="#0E1B2E" stroke-width="4"/><circle cx="254" cy="58" r="9" fill="#0E1B2E"/><circle cx="254" cy="58" r="3.5" fill="#2BE8B0"/><circle cx="116" cy="{h-60}" r="8" fill="#2563EB" stroke="#fff" stroke-width="3"/>' if route else '<circle cx="150" cy="%d" r="26" fill="#2563EB" opacity=".15"/><circle cx="150" cy="%d" r="8" fill="#2563EB" stroke="#fff" stroke-width="3"/>'%(h//2,h//2)
     p=''.join(f'<g transform="translate({x} {y})"><path d="M0 0c-9-10-12-14-12-20a12 12 0 0 1 24 0c0 6-3 10-12 20z" fill="{c}"/><circle cy="-20" r="4.5" fill="#fff"/></g>' for x,y,c in pins)
-    return f'<div class="map"><svg viewBox="0 0 300 {h}" width="100%" style="display:block"><rect width="300" height="{h}" fill="#EDE8DC"/>{blocks}{park}<g stroke="#fff" stroke-width="7">{g}</g>{r}{p}</svg></div>'
+    return f'<div class="map"><svg viewBox="0 0 300 {h}" width="100%" style="display:block"><rect width="300" height="{h}" fill="#E9EDF2"/>{blocks}{park}<g stroke="#fff" stroke-width="7">{g}</g>{r}{p}</svg></div>'
 def tabs(on):
     t=[('home','Home'),('pin','Map'),('route','Walk'),('bell','Alerts'),('user','Profile')]
     return '<div class="tabs">'+''.join(f'<div class="{"on" if n==on else ""}">{ic(I[i],20)}{n}</div>' for i,n in t)+'</div>'

@@ -60,3 +60,21 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce
 var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.1});
 [].forEach.call(els,function(el){el.classList.add('rv');io.observe(el)});}
 })();
+
+(function(){var tabs=[].slice.call(document.querySelectorAll('.stab'));if(!tabs.length)return;
+var img=document.getElementById('showimg'),h=document.getElementById('showh'),p=document.getElementById('showp'),a=document.getElementById('showa'),cur=0,timer=null,
+still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function go(i,user){cur=i;var t=tabs[i];tabs.forEach(function(x){x.setAttribute('aria-selected',x===t);x.tabIndex=x===t?0:-1});
+img.classList.add('out');var n=new Image();n.onload=n.onerror=function(){img.src=t.dataset.img;img.alt=t.dataset.alt;img.classList.remove('out')};n.src=t.dataset.img;
+h.textContent=t.dataset.h;p.textContent=t.dataset.p;a.textContent=t.dataset.link;a.href=t.dataset.href;
+if(user){stop()}}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+tabs.forEach(function(t,i){t.tabIndex=i?-1:0;t.addEventListener('click',function(){go(i,true)});
+t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(d){e.preventDefault();var n=(i+d+tabs.length)%tabs.length;go(n,true);tabs[n].focus()}})});
+var sec=tabs[0].closest('section');
+if(!still&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!timer&&!sec.dataset.touched){timer=setInterval(function(){go((cur+1)%tabs.length)},4200)}else if(!e.isIntersecting){stop()}})},{threshold:.35}).observe(sec);
+['pointerdown','focusin'].forEach(function(ev){sec.addEventListener(ev,function(){sec.dataset.touched=1;stop()})})}
+})();
+(function(){var b=document.createElement('div');b.className='prog';b.setAttribute('aria-hidden','true');document.body.appendChild(b);
+function u(){var d=document.documentElement,m=d.scrollHeight-d.clientHeight;b.style.transform='scaleX('+(m>0?Math.min(1,d.scrollTop/m):0)+')'}
+window.addEventListener('scroll',u,{passive:true});u()})();
