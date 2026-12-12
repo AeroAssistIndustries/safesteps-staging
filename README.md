@@ -12,6 +12,7 @@ Static website for SafeSteps, the free nonprofit personal safety app.
 | Features | `/features/` |
 | Travel mode | `/travel/` |
 | Room Monitor | `/room-monitor/` |
+| Connected Camera | `/connected-camera/` |
 | How it works | `/how-it-works/` |
 | App screens | `/app/` |
 | Who it is for | `/who-its-for/` |
