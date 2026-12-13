@@ -262,7 +262,7 @@ def ringmesh(name,w,h,r,t,y0,y1,m,parent,cz=8):
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);me=bpy.data.meshes.new(name);bm.to_mesh(me);bm.free()
     for p in me.polygons:p.use_smooth=True
     ob=link(bpy.data.objects.new(name,me),parent,m);es=ob.modifiers.new('es','EDGE_SPLIT');es.split_angle=math.radians(35);return ob
-def phone(loc,rotz):
+def phone(loc,rotz,on=True):
     root=bpy.data.objects.new('phone',None);coll.objects.link(root);root.scale=(.01,.01,.01)
     me=bpy.data.meshes.new('pb');bm=bmesh.new();pts=rrect(7.15,14.8,1.0,14);d=.82
     f=[bm.verts.new((x,-d/2,z+7.4)) for x,z in pts];b=[bm.verts.new((x,d/2,z+7.4)) for x,z in pts];bm.faces.new(f);bm.faces.new(list(reversed(b)));n=len(pts)
@@ -271,7 +271,7 @@ def phone(loc,rotz):
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(me);bm.free()
     for p in me.polygons:p.use_smooth=True
     body=link(bpy.data.objects.new('pb',me),root,mat('phonebody','#2B2F36',.3,.9));bv=body.modifiers.new('bev','BEVEL');bv.width=.3;bv.segments=8;bv.limit_method='ANGLE';bv.angle_limit=math.radians(40);body.modifiers.new('wn','WEIGHTED_NORMAL')
-    plate('pscreen',6.75,14.4,.8,-d/2-.012,0,7.4,imgmat('phoneui',R+'phone_ui.png',1.3,.05,1),root,thick=.02)
+    plate('pscreen',6.75,14.4,.8,-d/2-.012,0,7.4,imgmat('phoneui',R+'phone_ui.png',1.3,.05,1) if on else mat('phoneoff','#05070B',.06,0,1),root,thick=.02)
     root.location=(loc[0],loc[1],loc[2]+d/2*.01);root.rotation_euler=(-PI/2,0,math.radians(rotz));return root
 def plugend(p,dirv,m,size=(.011,.0062,.02)):
     # small connector housing centred a bit out from the port, long axis along dirv
@@ -427,6 +427,61 @@ elif SHOT=='night':
     area('moon',(.6,-.8,.7),(0,0,.08),.8,float(A.get('moon','1.6'))*K,color=(.6,.75,1),shadow=False);area('kick',(-.5,-.5,.3),(0,0,.08),.3,.9*K,color=(.7,.85,1),shadow=False)
     CAM=camera((.04,0,.115),.7,float(A.get('az','22')),7,50,float(A.get('f','2.8')))
     CAM.data.dof.focus_distance=(CAM.location-wpt(r,(0,-1,8))).length
+elif SHOT=='nursery':
+    W,H=1600,1000;TRANSP=False;unground()
+    wbox(1.8,.56,.04,(0,.06,-.02),mat('dresser','#F3F0EA',.38,0,.3),.004)
+    wplane(8,4,(0,1.9,.6),(PI/2,0,0),mat('wallB','#E9D8CB',.92))
+    cw=mat('cribw','#F7F4EE',.42,0,.25);TZ=.2;CX=.56
+    for yy in (.72,1.38):
+        wbox(1.3,.04,.05,(CX,yy,TZ),cw,.008)
+        for i in range(15):wcyl(.011,.6,(CX-.595+i*.085,yy,TZ-.3),cw,v=16)
+    for xx in (CX-.65,CX+.65):wbox(.055,.055,.9,(xx,.72,TZ-.4),cw,.008);wbox(.055,.055,.9,(xx,1.38,TZ-.4),cw,.008)
+    strg=mat('string','#E9E3D8',.8)
+    for x,z,col,rr in [(.3,.47,'#BFE9DA',.036),(.45,.39,'#F6D9A8',.03),(.6,.45,'#C9D6F2',.036),(.75,.37,'#F3C6C0',.03)]:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=rr,location=(x,1.05,z),segments=32,ring_count=16);o=bpy.context.object;o.data.materials.append(mat('mob'+col,col,.7,sheen=.4));[setattr(p,'use_smooth',True) for p in o.data.polygons]
+        wcyl(.0012,.9-z,(x,1.05,z+(.9-z)/2),strg,v=8)
+    glow=mat('moonlamp','#FFF3DC',.6,emis='#FFD9A0',estr=float(A.get('lamp','2.6')))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.055,location=(-.3,.2,.062),segments=48,ring_count=24);o=bpy.context.object;o.data.materials.append(glow);[setattr(p,'use_smooth',True) for p in o.data.polygons]
+    wcyl(.03,.012,(-.3,.2,.006),mat('lampbase','#C9A77A',.5))
+    L=bpy.data.lights.new('moonl','POINT');L.energy=float(A.get('bulb','1.2'));L.color=(1,.8,.58);L.shadow_soft_size=.06;lo=bpy.data.objects.new('moonl',L);coll.objects.link(lo);lo.location=(-.3,.12,.13)
+    phi=13;r=device('paper',ports=True,stand=solve_stand(phi),ui='baby',emis=float(A.get('emis','1.4')));place(r,0,-.04,-16,phi)
+    area('moon',(.5,-.9,.7),(0,0,.1),.9,float(A.get('moon','5'))*K,color=(.86,.9,1),shadow=False);area('cribwash',(1.2,.1,1.3),(.6,1.1,.2),1.2,float(A.get('wash','26'))*K,color=(.9,.92,1),shadow=False)
+    CAM=camera((.1,0,.12),.76,float(A.get('az','17')),6,46,float(A.get('f','2.8')));CAM.data.dof.focus_distance=(CAM.location-wpt(r,(0,-1,8))).length
+elif SHOT=='pet':
+    W,H=1600,1000;TRANSP=False;unground()
+    wplane(8,8,(0,1.5,0),(0,0,0),texmat('floor','#CDAE86','#B49066',(3,30,3),.4,.04,coat=.12))
+    wbox(1.7,1.2,.012,(.42,.9,.006),mat('rug','#E9E3D9',.95,sheen=.5),.005)
+    wplane(10,4,(0,2.7,1.4),(PI/2,0,0),mat('wallP','#E4DFD6',.92))
+    sofa=mat('sofa','#7F8E9C',.9,sheen=.5);wbox(2.0,.85,.42,(.55,2.15,.21),sofa,.09,seg=8);wbox(2.0,.28,.5,(.55,2.5,.6),sofa,.09,seg=8)
+    bedm=mat('petbed','#B7A28A',.95,sheen=.6);bpy.ops.mesh.primitive_torus_add(major_radius=.27,minor_radius=.08,major_segments=64,minor_segments=24,location=(.42,.82,.08));o=bpy.context.object;o.data.materials.append(bedm);[setattr(p,'use_smooth',True) for p in o.data.polygons]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.25,location=(.42,.82,.055),segments=48,ring_count=24);o=bpy.context.object;o.scale=(1,1,.22);o.data.materials.append(mat('cush','#EFE9DF',.95,sheen=.6));[setattr(p,'use_smooth',True) for p in o.data.polygons]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.033,location=(.2,.3,.033),segments=32,ring_count=16);o=bpy.context.object;o.data.materials.append(mat('ball','#C9DD3C',.95,sheen=.8));[setattr(p,'use_smooth',True) for p in o.data.polygons]
+    st=mat('bowl','#C4C9D0',.25,1);wcyl(.062,.05,(-.3,.75,.025),st,r2=.08);wcyl(.072,.004,(-.3,.75,.048),mat('kibble','#7A5233',.9))
+    phi=13;r=device('signal',ports=True,stand=solve_stand(phi),ui='pet');place(r,0,-.02,-14,phi)
+    area('window',(-1.6,.2,1.5),(.3,.8,0),1.2,float(A.get('win','90'))*K,color=(1,.96,.9));area('fill',(.8,-1.0,.6),(0,0,.1),1.0,3*K,shadow=False);area('bounce',(.2,-.6,.25),(0,0,.08),.5,1.6*K,shadow=False)
+    CAM=camera((.14,0,.11),.84,float(A.get('az','16')),8,42,float(A.get('f','3.2')));CAM.data.dof.focus_distance=(CAM.location-wpt(r,(0,-1,8))).length
+elif SHOT=='kit':
+    W,H=1600,1000;TRANSP=False;unground()
+    wplane(3,3,(0,0,0),(0,0,0),texmat('linen','#BFB8AB','#B2AA9C',(70,70,70),.92,.1,noise=30))
+    r=device('signal',ports=True,ui='locate');place(r,.03,-.09,7,90)
+    phone((-.2,-.1,0),-12,on=False)
+    wbox(.088,.125,.006,(.25,.0,.0034),mat('passb','#18284A',.6),.002,(0,0,-.22));wplane(.088,.125,(.25,.0,.0066),(0,0,-.22),imgmat('passp',R+'passport.png',0,.55))
+    wplane(.2,.08,(.19,-.03,.0005),(0,0,.16),imgmat('board',R+'boarding.png',0,.6))
+    wbox(.0856,.054,.0009,(-.07,-.17,.00045),mat('cardb2','#F3F1EC',.35),0,(0,0,.3));wplane(.0856,.054,(-.07,-.17,.001),(0,0,.3),imgmat('card2',R+'keycard.png',0,.35))
+    wbox(.062,.048,.024,(-.24,.11,.012),mat('buds','#F4F4F2',.25,0,.5),.011,(0,0,.4),8)
+    area('key',(-.7,.5,.9),(0,0,0),.45,float(A.get('key2','15'))*K,color=(1,.97,.92));area('fill',(.6,-.5,.8),(0,0,0),1.2,3*K,shadow=False)
+    CAM=camera((.045,-.03,0),.84,float(A.get('az','3')),float(A.get('el','74')),50,float(A.get('f','8')))
+elif SHOT=='box':
+    W,H=1600,1000;TRANSP=False;unground()
+    wplane(3,3,(0,0,0),(0,0,0),mat('paperbg','#B9C0CB',.85))
+    wbox(.19,.105,.044,(-.13,.1,.022),mat('boxw','#FAFAF8',.5),.0022,(0,0,.14));wplane(.186,.101,(-.13,.1,.0443),(0,0,.14),imgmat('boxtop',R+'box_top.png',0,.5))
+    r=device('night',ports=True,ui='guard');place(r,.12,-.02,-9,90)
+    steel=texmat('plate','#D4D8DE','#C2C7CE',(1.5,260,1.5),.5,.02,metal=.55,noise=4);wcyl(.031,.0022,(.27,.16,.0011),steel)
+    wbox(.0856,.054,.0009,(-.2,-.11,.00045),mat('cardb3','#FFFFFF',.35),0,(0,0,-.16));wplane(.0856,.054,(-.2,-.11,.001),(0,0,-.16),imgmat('pair',R+'paircard.png',0,.4))
+    white=mat('cablew3','#ECEAE4',.45);alu=mat('plugalu3','#C9CDD3',.3,1);import math as _m
+    pts=[(-.03+(.028+.0016*t)*_m.cos(t*.8),-.13+(.028+.0016*t)*_m.sin(t*.8),.0022) for t in range(0,22)];wcurve(pts,.0019,white)
+    area('key',(-.7,.5,.9),(0,0,0),.5,float(A.get('key2','15'))*K);area('fill',(.6,-.5,.8),(0,0,0),1.2,3*K,shadow=False)
+    CAM=camera((.02,.01,0),.86,float(A.get('az','6')),float(A.get('el','62')),50,float(A.get('f','8')))
 sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=SPP;sc.cycles.use_denoising=True
 try:sc.cycles.denoiser='OPENIMAGEDENOISE'
 except Exception as ex:print('denoiser',ex)

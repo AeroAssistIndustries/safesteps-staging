@@ -4,6 +4,7 @@ from PIL import Image
 g2=open('gen2.py').read(); exec(g2[:g2.index('\nasync def main')]); S2=dict(S)
 g3=open('gen3.py').read(); exec(g3[:g3.index('\nasync def main')]); S2.update(S); S=S2
 exec(open('gen4.py').read())
+exec(open('gen5.py').read())
 DARK={'baby','pet','sos','alerts','arrived','monitor','camera','fakecall','impact'}
 CSS+='''
 html,body{background:transparent}

@@ -150,6 +150,10 @@ def page(slug):
     doc=re.sub(r'<div class="tablewrap".*?</table></div>',tw,doc,flags=re.S)
     doc=re.sub(r'<img class="screen" src="([^"]+)"([^>]*?) alt="([^"]*)"([^>]*)>',lambda m:'<a class="zoom" href="%s" target="_blank" rel="noopener" aria-label="%s: %s"><img class="screen" src="%s"%s alt="%s"%s></a>'%(m.group(1),'Abrir imagen más grande' if es else 'Open larger image',m.group(3),m.group(1),m.group(2),m.group(3),m.group(4)),doc)
     doc=doc.replace('<th scope="col">&nbsp;</th>','<th scope="col"><span class="vh">Item</span></th>')
+    def lb(m):
+        tag=m.group(0).replace(' data-lb','',1);src=re.search(r' src="([^"]+)"',tag).group(1);alt=re.search(r' alt="([^"]*)"',tag).group(1)
+        return '<a class="lb" href="%s" aria-label="%s: %s">%s</a>'%(src,'Ampliar imagen' if es else 'Enlarge image',alt,tag)
+    doc=re.sub(r'<img(?: [^>]*?)? data-lb[^>]*>',lb,doc)
     return resolve(doc,depth)
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
