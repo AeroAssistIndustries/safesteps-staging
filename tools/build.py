@@ -50,6 +50,7 @@ def page(slug):
     t=html.escape(meta['title'],quote=True); d=html.escape(meta['desc'],quote=True)
     assert len(meta['desc'])<=165,(slug,len(meta['desc']))
     lang=meta.get('lang','en'); es=lang=='es'
+    pre='\n<link rel="preload" as="image" href="@a/%s">'%meta['preload'] if meta.get('preload') else ''
     nav=''.join('<a href="@%s"%s>%s%s</a>'%(s,' aria-current="page"' if s==slug else '',n,'<span class="nw">New</span>' if s=='travel' else '') for s,n in NAV)
     ld=[{"@context":"https://schema.org","@type":"NGO","name":"SafeSteps","url":BASE,"email":"info@safesteps.app","address":{"@type":"PostalAddress","streetAddress":"4750 S 44th Pl","addressLocality":"Phoenix","addressRegion":"AZ","postalCode":"85040","addressCountry":"US"},"description":"A 501(c)(3) nonprofit building a free personal safety app."}] if slug=='home' else [{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SafeSteps","item":BASE},{"@type":"ListItem","position":2,"name":cname(meta),"item":canon}]}]
     if slug in ('faq','agency-faq'):
@@ -110,7 +111,9 @@ def page(slug):
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
 <meta property="og:url" content="{canon}">
-<meta property="og:image" content="{BASE}img/og.png">
+<meta property="og:image" content="{BASE}img/{meta.get('og','og.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">{pre}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1B2E">
 <link rel="icon" href="@a/favicon.svg" type="image/svg+xml">
