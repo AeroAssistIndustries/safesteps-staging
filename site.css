@@ -776,3 +776,21 @@ dialog.lbd img{display:block;max-width:min(96vw,1700px);max-height:90vh;width:au
 #heroSlab{animation:floaty 7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#heroSlab{animation:none}}
 .fx .promo{background-color:#0E1B2E;border:1px solid rgba(255,255,255,.14)}
+
+/* metallic logo */
+.logo svg{overflow:hidden;filter:drop-shadow(0 2px 3px rgba(7,14,26,.28))}
+footer.site .logo svg,.fx .logo svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.logo .glint{transform:translateX(-20px) skewX(-22deg);animation:glint 7s cubic-bezier(.4,0,.2,1) 1.2s infinite}
+@keyframes glint{0%{transform:translateX(-20px) skewX(-22deg)}14%,100%{transform:translateX(170px) skewX(-22deg)}}
+.logo:hover .glint{animation-duration:1.6s;animation-delay:0s}
+@media (prefers-reduced-motion:reduce){.logo .glint{animation:none;display:none}}
+.emblems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+.emblems figure{margin:0;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.emblems figure.nt{background:radial-gradient(80% 80% at 50% 30%,#16294A,#070E1A);border-color:transparent;color:#fff}
+.emblems img{display:block;width:min(70%,340px);height:auto;margin:18px auto 0}
+.emblems figcaption{padding:6px 24px 24px;text-align:center}
+.emblems figcaption b{display:block;font-family:Sora,sans-serif;font-size:18px}
+.emblems figcaption span{display:block;color:var(--mute);font-size:15px;margin:4px 0 10px}
+.emblems .nt figcaption span{color:var(--soft)}
+.emblems .nt a,.emblems .nt figcaption b{color:#fff}
+@media (max-width:640px){.emblems{grid-template-columns:minmax(0,1fr)}}
