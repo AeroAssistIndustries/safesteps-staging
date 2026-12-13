@@ -27,6 +27,14 @@ def slab(name,pts,y0,y1,m,bev,seg=8,scale=1):
 chrome=mat('chrome','#E9EEF4',float(A.get('cr','.07')),1)
 if VAR=='chrome':face=mat('face','#CBD4DF',.26,1);ink=mat('ink','#0C1B33',.08,0,1)
 else:face=mat('face','#0C1E3A',.1,0,1);ink=mat('ink','#EEF2F6',.07,1)
+def lit(m,strength):
+    nt=m.node_tree;b=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+    tc=nt.nodes.new('ShaderNodeTexCoord');sx=nt.nodes.new('ShaderNodeSeparateXYZ');mr=nt.nodes.new('ShaderNodeMapRange');pw=nt.nodes.new('ShaderNodeMath');ml=nt.nodes.new('ShaderNodeMath')
+    mr.inputs['From Min'].default_value=-4;mr.inputs['From Max'].default_value=22;mr.clamp=True
+    pw.operation='POWER';pw.inputs[1].default_value=2.2;ml.operation='MULTIPLY';ml.inputs[1].default_value=strength
+    nt.links.new(tc.outputs['Object'],sx.inputs[0]);nt.links.new(sx.outputs['Z'],mr.inputs['Value']);nt.links.new(mr.outputs['Result'],pw.inputs[0]);nt.links.new(pw.outputs[0],ml.inputs[0])
+    b.inputs['Emission Color'].default_value=lin('#19E596');nt.links.new(ml.outputs[0],b.inputs['Emission Strength'])
+lit(ink,float(A.get('lit','1.5' if VAR=='chrome' else '.45')))
 slab('shield',sh,-3.5,3.5,chrome,2.4)
 slab('facep',sh,-4.2,-3.2,face,.45,4,.86)
 cu=bpy.data.curves.new('s','CURVE');cu.dimensions='3D';s=cu.splines.new('POLY');s.points.add(len(sp)-1)

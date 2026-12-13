@@ -35,6 +35,29 @@ cta: waitlist|Join the waitlist
 </div>
 </div></section>
 
+<section class="alt" id="try"><div class="wrap">
+<p class="kick">Try it</p>
+<h2>Two things worth knowing before you land.</h2>
+<div class="tryg">
+<div class="panel numf">
+<h3>Find the number</h3>
+<p>911 does not work everywhere. Pick where you are going.</p>
+<label for="ecty">Country</label>
+<select id="ecty"><option value="112" data-note="Police, ambulance and fire. Works in every EU country.">Portugal</option><option value="112" data-note="Police, ambulance and fire. Works in every EU country.">Spain</option><option value="112" data-note="Works in every EU country. Also 17 for police, 15 for an ambulance, 18 for fire.">France</option><option value="112" data-note="Police, ambulance and fire. Works in every EU country.">Italy</option><option value="112" data-note="Ambulance and fire. For the police, call 110.">Germany</option><option value="112" data-note="Police, ambulance and fire. Works in every EU country.">Greece</option><option value="112" data-note="Police, ambulance and fire. 999 works too.">Ireland</option><option value="999" data-note="Police, ambulance and fire. 112 works too.">United Kingdom</option><option value="911" data-note="The same number as in the United States.">Canada</option><option value="911" data-note="The same number as in the United States.">Mexico</option><option value="190" data-note="Police. For an ambulance call 192, for fire 193.">Brazil</option><option value="000" data-note="Police, ambulance and fire.">Australia</option><option value="110" data-note="Police. For an ambulance or fire, call 119.">Japan</option><option value="112" data-note="Police, ambulance and fire.">India</option></select>
+<div class="numout" aria-live="polite"><b id="enum">112</b><span id="enote">Police, ambulance and fire. Works in every EU country.</span></div>
+<p class="chk">Last checked December 2026.</p>
+</div>
+<div class="hcd" id="hcd">
+<h3>Try the help card</h3>
+<div class="row" role="group" aria-label="Language"><button type="button" data-l="0" aria-pressed="true" lang="pt">Português</button><button type="button" data-l="1" aria-pressed="false" lang="es">Español</button><button type="button" data-l="2" aria-pressed="false" lang="fr">Français</button><button type="button" data-l="3" aria-pressed="false" lang="it">Italiano</button><button type="button" data-l="4" aria-pressed="false" lang="de">Deutsch</button></div>
+<div class="row" role="group" aria-label="What you need to say"><button type="button" data-p="0" aria-pressed="true">I need help</button><button type="button" data-p="1" aria-pressed="false">Please call the police</button><button type="button" data-p="2" aria-pressed="false">I need a doctor</button><button type="button" data-p="3" aria-pressed="false">Where is the nearest hospital</button><button type="button" data-p="4" aria-pressed="false">Please take me to this address</button></div>
+<div aria-live="polite"><p class="say" id="hcsay" lang="pt">Preciso de ajuda.</p><p class="en" id="hcen">I need help.</p></div>
+<button type="button" class="play" id="hcplay" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.500z"/></svg>Play aloud</button>
+<script type="application/json" id="hcdata">{"en": ["I need help.", "Please call the police.", "I need a doctor.", "Where is the nearest hospital?", "Please take me to this address."], "langs": [{"code": "pt", "voice": "pt-PT", "p": ["Preciso de ajuda.", "Por favor, chame a polícia.", "Preciso de um médico.", "Onde fica o hospital mais próximo?", "Por favor, leve-me a este endereço."]}, {"code": "es", "voice": "es-ES", "p": ["Necesito ayuda.", "Por favor, llame a la policía.", "Necesito un médico.", "¿Dónde está el hospital más cercano?", "Por favor, lléveme a esta dirección."]}, {"code": "fr", "voice": "fr-FR", "p": ["J’ai besoin d’aide.", "Appelez la police, s’il vous plaît.", "J’ai besoin d’un médecin.", "Où est l’hôpital le plus proche ?", "Emmenez-moi à cette adresse, s’il vous plaît."]}, {"code": "it", "voice": "it-IT", "p": ["Ho bisogno di aiuto.", "Per favore, chiami la polizia.", "Ho bisogno di un medico.", "Dov’è l’ospedale più vicino?", "Per favore, mi porti a questo indirizzo."]}, {"code": "de", "voice": "de-DE", "p": ["Ich brauche Hilfe.", "Bitte rufen Sie die Polizei.", "Ich brauche einen Arzt.", "Wo ist das nächste Krankenhaus?", "Bitte bringen Sie mich zu dieser Adresse."]}]}</script>
+</div>
+</div>
+</div></section>
+
 <section class="dark" style="border-radius:44px;margin:0 12px" id="help-card"><div class="wrap split">
 <div class="shot glass"><img src="@a/img/p-helpcard.webp" width="520" height="1079" alt="Help card in Portuguese reading Preciso de ajuda, with an English translation, a play aloud button and a call 112 button" loading="lazy"></div>
 <div>

@@ -67,7 +67,8 @@ def page(slug):
         cta=meta.get('cta'); ctah=''
         if cta:
             s,label=cta.split('|'); ctah='<div class="cta"><a class="btn" href="@%s">%s</a></div>'%(s,label)
-        top='<div class="phead">'+ROUTE+'<div class="wrap">'+crumb+'<p class="eyebrow">'+meta['kicker']+'</p><h1>'+meta['h1']+'</h1><p class="sub">'+meta['lede']+'</p>'+ctah+'</div></div>'
+        emb='<canvas class="emb" width="480" height="480" data-rock="@a/img/emblem-rock.webp" data-n="25" aria-hidden="true"></canvas>' if meta.get('emblem') else ''
+        top='<div class="phead'+(' hasemb' if emb else '')+'">'+ROUTE+emb+'<div class="wrap">'+crumb+'<p class="eyebrow">'+meta['kicker']+'</p><h1>'+meta['h1']+'</h1><p class="sub">'+meta['lede']+'</p>'+ctah+'</div></div>'
     if es: navh='<a href="@es"%s>Inicio</a><a href="@es-ayuda"%s>Líneas de ayuda</a><a href="@es-privacidad">Privacidad</a><a href="@es-caminar-de-noche">Guía</a><a href="@home" lang="en">English</a><a class="btn sm" href="@es-lista-de-espera">Lista de espera</a>'%(' aria-current="page"' if slug=='es' else '',' aria-current="page"' if slug=='es-ayuda' else '')
     else: navh=nav+'<a href="@es" lang="es">Español</a><a class="btn sm" href="@waitlist">Join the waitlist</a>'
     skip='Saltar al contenido' if es else 'Skip to content'
@@ -78,7 +79,7 @@ def page(slug):
         for s2 in ORDER:
             if s2=='search': continue
             m2,b2=PAGES[s2]
-            txt=re.sub(r'\s+',' ',html.unescape(re.sub(r'<script.*?</script>|<[^>]+>',' ',b2,flags=re.S))).strip()
+            txt=re.sub(r'\s+',' ',html.unescape(re.sub(r'<script.*?</script>|<[^>]+>|\{lock:\w+\}',' ',b2,flags=re.S))).strip()
             idx.append({'t':m2['h1'] if s2!='home' else 'Home','d':m2['desc'],'u':url(s2,1),'x':txt[:6000]})
         body=body.replace('@INDEX@',json.dumps(idx).replace('</','<\\/'))
     footer=(f'''<footer class="site"><div class="wrap">
@@ -155,6 +156,7 @@ def page(slug):
         tag=m.group(0).replace(' data-lb','',1);src=re.search(r' src="([^"]+)"',tag).group(1);alt=re.search(r' alt="([^"]*)"',tag).group(1)
         return '<a class="lb" href="%s" aria-label="%s: %s">%s</a>'%(src,'Ampliar imagen' if es else 'Enlarge image',alt,tag)
     doc=re.sub(r'<img(?: [^>]*?)? data-lb[^>]*>',lb,doc)
+    doc=re.sub(r'\{lock:(chrome|enamel)\}',lambda m:logo_metal.lockup(m.group(1),'lk'+m.group(1)[0],attrs='role="img" aria-label="SafeSteps logo"',xmlns=False),doc)
     doc=logo_metal.metalize(doc,'lg',glint_after='aria-label="SafeSteps home"')
     return resolve(doc,depth)
 if os.path.exists(OUT): shutil.rmtree(OUT)
