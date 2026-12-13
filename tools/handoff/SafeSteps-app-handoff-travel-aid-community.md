@@ -102,9 +102,12 @@ Reviewed local knowledge, groups and group walks. Off by default. Adults only.
 The mark is now metallic everywhere: site, app screens, app icon, share images, spec sheet and console.
 
 - Two versions. **Chrome** (polished steel shield, navy path, mint light) for dark backgrounds. **Enamel** (navy shield, steel rim, silver path, mint light) for light backgrounds.
-- Vector source: `tools/logo_metal.py`, functions `mark()` and `svg()`. Use the vector for anything under about 200 px.
+- Vector source: `tools/logo_metal.py`, functions `mark()`, `svg()` and `lockup()` (mark with the SafeSteps name, outlined). Use the vector for anything under about 200 px.
+- Refined December 13: finer double bevel, a path that glows mint where it meets the light, and a sparkle on the light. Use the current files, not earlier exports.
+- Brand kit with every file, colors and rules: `img/press/safesteps-brand-kit.zip`.
 - App icon: `img/icon.svg` (chrome mark on a navy tile), with PNGs at 180, 192 and 512.
 - Large 3D renders with transparent backgrounds are on the press page for splash screens and store art.
+- A 25-frame turning emblem (`img/emblem-rock.webp`, 480 px frames in one row) is available for a splash screen. The site blends between frames for smooth motion.
 - In-app top bar uses the enamel mark at 18 to 22 px. Do not animate it in the app. The moving shine is for the website header only and stops for users who ask for reduced motion.
 
 ## 5. Ideas not built yet (for later rounds)
