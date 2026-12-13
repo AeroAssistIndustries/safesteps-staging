@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SafeSteps Slate: spec sheet</title><style>
+@font-face{font-family:Sora;font-weight:600;src:url(file:///home/claude/ss/web/src/fonts/sora-latin-600-normal.woff2)}
+@font-face{font-family:Sora;font-weight:700;src:url(file:///home/claude/ss/web/src/fonts/sora-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(file:///home/claude/ss/web/src/fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(file:///home/claude/ss/web/src/fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(file:///home/claude/ss/web/src/fonts/inter-latin-600-normal.woff2)}
+@page{size:Letter;margin:0}
+*{box-sizing:border-box}html,body{margin:0}
+body{width:8.5in;height:11in;font-family:Inter,sans-serif;color:#0E1B2E;font-size:9.4pt;line-height:1.4;background:#F4F6F8;position:relative;overflow:hidden}
+.top{background:#070E1A;color:#fff;padding:.36in .5in .3in;display:flex;justify-content:space-between;align-items:flex-end;background-image:radial-gradient(60% 120% at 85% 10%,rgba(47,107,255,.45),transparent 70%),radial-gradient(40% 90% at 0% 100%,rgba(43,232,176,.2),transparent 70%)}
+.logo{display:flex;align-items:center;gap:8px;font:700 13pt Sora}
+h1{font:700 40pt/1 Sora;letter-spacing:-1.6px;margin:14px 0 6px}
+.top p{margin:0;color:#C9D1DC;font-size:11pt;max-width:4.3in}
+.price{text-align:right}.price b{display:block;font:700 34pt/1 Sora;color:#2BE8B0;letter-spacing:-1px}.price span{color:#C9D1DC;font-size:9.5pt}
+.main{display:grid;grid-template-columns:2.55in 1fr;gap:.32in;padding:.26in .5in 0}
+.hero{background:#F6F8FA;border:1px solid #DCE1E8;border-radius:16px;padding:14px 10px 10px;text-align:center}
+.hero>img{height:2.86in;width:auto}
+.cols{display:flex;justify-content:center;gap:10px;margin-top:6px}.cols div{font-size:7.6pt;font-weight:600;color:#3D4858}.cols img{height:.62in;width:auto;display:block;margin:0 auto 2px}
+h2{font:700 12.5pt Sora;margin:0 0 8px;letter-spacing:-.2px}
+.k{font:600 7.4pt Inter;letter-spacing:1.6px;text-transform:uppercase;color:#0A6B55;margin:0 0 4px}
+dl{display:grid;grid-template-columns:.92in 1fr;gap:0;margin:0;border-top:1.5px solid #0E1B2E}
+dt,dd{margin:0;padding:4.6px 0;border-bottom:1px solid #DCE1E8}dt{color:#5B6676}dd{font-weight:600}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:.16in;padding:.2in .5in 0}
+.card{background:#fff;border:1px solid #DCE1E8;border-radius:12px;padding:11px 12px}
+.card h3{font:700 10.5pt Sora;margin:0 0 5px}.card ul{margin:0;padding:0;list-style:none}.card li{padding:1.6px 0 1.6px 11px;position:relative;color:#3D4858;font-size:8.7pt}.card li::before{content:"";position:absolute;left:0;top:7.5px;width:5px;height:5px;border-radius:50%;background:#2BE8B0}
+.pics{display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:.16in;padding:.16in .5in 0}
+.pic{border-radius:12px;overflow:hidden;border:1px solid #DCE1E8;background:#fff;position:relative}
+.pic img{display:block;width:100%;height:1.36in;object-fit:cover}.pic.x img{object-fit:contain;background:#F6F8FA;padding:4px}
+.pic span{display:block;padding:5px 10px 6px;font-size:8pt;font-weight:600;color:#3D4858}
+.foot{position:absolute;left:.5in;right:.5in;bottom:.3in;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #C9D1DC;padding-top:8px;font-size:8pt;color:#5B6676}
+.foot b{color:#0E1B2E}
+</style></head><body>
+<div class="top"><div><div class="logo"><svg viewBox="12 6 76 90" width="19" height="23" aria-hidden="true"><path d="M50 10 84 21v27c0 21-14 35-34 43-20-8-34-22-34-43V21z" fill="#F4F6F8"/><path d="M41 76C41 64 59 64 59 52S41 40 41 30" fill="none" stroke="#0E1B2E" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="27" r="7" fill="#2BE8B0"/></svg>SafeSteps</div>
+<h1>Slate</h1><p>A connected room, baby and pet camera with its own touchscreen, mobile data and TV output.</p></div>
+<div class="price"><b>$249</b><span>One-time. Four colors. The app is always free.</span></div></div>
+<div class="main">
+<div class="hero"><img src="night.jpg" alt="The Slate in Night">
+<div class="cols"><div><img src="s-night.jpg" alt="">Night</div><div><img src="s-paper.jpg" alt="">Paper</div><div><img src="s-signal.jpg" alt="">Signal</div><div><img src="s-rescue.jpg" alt="">Rescue red</div></div></div>
+<div><p class="k">Design targets</p><h2>Specifications</h2>
+<dl><dt>Size</dt><dd>160 × 74 × 21 mm</dd><dt>Weight</dt><dd>About 350 g</dd><dt>Display</dt><dd>4-inch LCD touchscreen</dd><dt>System</dt><dd>Android, locked to SafeSteps</dd><dt>Camera</dt><dd>2K, 130° wide, infrared night vision, rotating barrel</dd><dt>Battery</dt><dd>8,000 mAh, 29.6 Wh</dd><dt>Sound</dt><dd>Twin front drivers, passive radiator, siren</dd><dt>Mobile</dt><dd>5G RedCap with 4G LTE fallback, eSIM</dd><dt>Wi-Fi</dt><dd>Wi-Fi 6, automatic backup, hotspot</dd><dt>Location</dt><dd>GPS, GLONASS and network</dd><dt>Ports</dt><dd>HDMI, USB-C, USB-A, 3.5 mm, microSD</dd><dt>Mounting</dt><dd>Magnet back, steel loop, fold-out stand, tripod thread</dd><dt>Protection</dt><dd>IP54 with the port door closed</dd></dl></div>
+</div>
+<div class="four">
+<div class="card"><h3>Four modes</h3><ul><li>Room monitor</li><li>Baby monitor</li><li>Pet monitor</li><li>Location backup</li></ul></div>
+<div class="card"><h3>Built in</h3><ul><li>Light bar and strobe</li><li>Physical SOS button</li><li>Power bank</li><li>Speaker and two-way talk</li></ul></div>
+<div class="card"><h3>On a full battery</h3><ul><li>7 days on guard</li><li>10 hrs of live view</li><li>15 hrs of music</li><li>One full phone recharge</li></ul></div>
+<div class="card"><h3>In the box</h3><ul><li>The Slate</li><li>USB-C cable, 1 m</li><li>Steel mounting plate</li><li>Pairing card</li></ul></div>
+</div>
+<div class="pics">
+<div class="pic x"><img src="exploded.jpg" alt=""><span>Five layers, standard parts</span></div>
+<div class="pic"><img src="tv.jpg" alt=""><span>TV mode over HDMI</span></div>
+<div class="pic"><img src="room.jpg" alt="" style="object-position:55% 50%"><span>On guard in a hotel room</span></div>
+</div>
+<div class="foot"><span><b>SafeSteps, Inc.</b> · 501(c)(3) nonprofit · 4750 S 44th Pl, Phoenix, AZ 85040</span><span>info@safesteps.app</span></div>
+</body></html>

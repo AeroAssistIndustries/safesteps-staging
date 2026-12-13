@@ -736,7 +736,6 @@ main{min-height:78vh}
 .swipe+.xpanel{margin-top:36px}
 
 /* ===== Slate page: lightbox, scenes in modes, buy bar ===== */
-section[id]{scroll-margin-top:104px}
 a.lb{display:block;cursor:zoom-in;border-radius:inherit}
 a.lb:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 dialog.lbd{border:0;padding:0;margin:0;background:transparent;width:100vw;height:100vh;max-width:none;max-height:none;display:none;align-items:center;justify-content:center}
@@ -772,3 +771,8 @@ dialog.lbd img{display:block;max-width:min(96vw,1700px);max-height:90vh;width:au
 @media (max-width:560px){.buybar{gap:8px}.bbt i,.buybar .btn span{display:none}.buybar select{max-width:118px;padding:0 10px}.buybar .btn{padding:0 18px}}
 @media (prefers-reduced-motion:reduce){.buybar{animation:none}}
 @media print{.buybar{display:none!important}}
+.sheetlink{margin:18px 0 0}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#heroSlab{animation:floaty 7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#heroSlab{animation:none}}
+.fx .promo{background-color:#0E1B2E;border:1px solid rgba(255,255,255,.14)}
