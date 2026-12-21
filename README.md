@@ -10,6 +10,7 @@ Static website for SafeSteps, the free nonprofit personal safety app.
 | --- | --- |
 | Home | `/` |
 | Features | `/features/` |
+| Android early access (real app screens), English and Spanish | `/early-access/`, `/es-acceso-anticipado/` |
 | Travel mode | `/travel/` |
 | Room Monitor | `/room-monitor/` |
 | Connected Camera | `/connected-camera/` |
