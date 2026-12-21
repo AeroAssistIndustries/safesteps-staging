@@ -373,6 +373,49 @@ elif SHOT=='ports':
     ROOT=device(VAR,ports=True,door=float(A.get('door','93')));studio((-.037,0,.04));area('side',(-.5,-.2,.12),(-.037,0,.04),.35,2.2*K,shadow=False)
     CAM=camera((-.030,0,.047),.31,float(A.get('az','-70')),float(A.get('el','8')),100,float(A.get('f','11')))
     ANCH=[(-3.8,0,5.25),(-3.8,0,3.75),(-3.8,0,2.65),(-3.8,0,1.98)]
+elif SHOT in ('lineup','dock','tags','duo'):
+    W,H=(2200,1000) if SHOT=='lineup' else (1800,1125);TRANSP=False;unground();phi=15;dark=SHOT!='tags'
+    fc,bc=('#0A111C','#0C1727') if dark else ('#CDD2DA','#D3D8DF')
+    wplane(6,6,(0,0,0),(0,0,0),mat('sfloor',fc,.2 if dark else .32,0,.7 if dark else .3))
+    wplane(8,4,(0,1.4,1.5),(PI/2,0,0),mat('sback',bc,.95))
+    bgn.inputs[0].default_value=(.02,.03,.05,1) if dark else (.9,.92,.95,1);bgn.inputs[1].default_value=.5 if dark else .45
+    def acc(name,loc,rot):
+        r=bpy.data.objects.new(name,None);coll.objects.link(r);r.scale=(.01,.01,.01);r.location=loc;r.rotation_euler=rot;return r
+    def tagobj(col,x,y,rz,btn='#D63A24'):
+        r=acc('tag',(x,y,.0092),(-PI/2,0,math.radians(rz)));m=mat('tag'+col,col,.4,0,.2)
+        plate('tagb',3.8,3.8,1.05,0,0,0,m,r,thick=.9).modifiers.new('b','BEVEL').width=.12
+        prim(bpy.ops.mesh.primitive_cylinder_add,r,mat('tagbtn'+btn,btn,.35,0,.2),radius=1.0,depth=.14,vertices=64,rotation=(PI/2,0,0),location=(0,-.95,0))
+        prim(bpy.ops.mesh.primitive_torus_add,r,mat('tagring','#0A1322',.4),major_radius=1.12,minor_radius=.035,major_segments=64,minor_segments=8,rotation=(PI/2,0,0),location=(0,-.905,0))
+        prim(bpy.ops.mesh.primitive_cylinder_add,r,mat('tagled','#0A1322',.3,emis='#2BE8B0',estr=3),radius=.07,depth=.02,vertices=16,rotation=(PI/2,0,0),location=(1.35,-.905,1.35));return r
+    if dark:
+        area('key',(-.9,-.05,.5),(0,0,.08),.7,14*K);area('fill',(.6,-.5,.25),(0,0,.08),.6,1.6*K,shadow=False)
+        area('rim',(.42,.38,.32),(0,0,.1),.1,9*K,.8,(.72,.9,1),shadow=False);area('rimL',(-.45,.35,.3),(0,0,.1),.08,5*K,.7,shadow=False)
+        area('wash',(.5,.5,.03),(.15,1.4,.5),1.0,7*K,color=(.16,.9,.72),shadow=False);area('top',(.1,.5,.7),(0,0,.08),.5,3*K)
+    else:
+        area('key',(-.8,-.3,.8),(0,0,.08),.9,7*K);area('fill',(.65,-.5,.35),(0,0,.08),.8,2*K,shadow=False);area('top',(0,.1,.8),(0,0,.08),.7,2*K)
+        area('rim',(.4,.45,.3),(0,0,.1),.12,3*K,.8,shadow=False);area('wallwash',(0,.2,1.2),(0,1.4,.6),1.4,8*K,shadow=False)
+    if SHOT=='lineup':
+        for i,v in enumerate(['night','paper','signal','rescue']):
+            r=device(v,ports=True,stand=solve_stand(phi));place(r,-.168+.112*i,.012*abs(i-1.5),(1.5-i)*-9,phi)
+        area('rimR2',(.6,.2,.25),(.1,0,.1),.1,6*K,.8,(.72,.9,1),shadow=False)
+        CAM=camera((0,0,.08),float(A.get('dist','1.2')),float(A.get('az','0')),float(A.get('el','6')),85,float(A.get('f','11')))
+    elif SHOT=='dock':
+        r=device('paper',loc=(0,0,.03),rotz=float(A.get('rz','-20')),ports=True,ui='guard');md=mat('dock','#151D2E',.42,0,.2)
+        prim(bpy.ops.mesh.primitive_cylinder_add,r,md,radius=4.7,depth=1.2,vertices=96,location=(0,.9,-2.4)).modifiers.new('b','BEVEL').width=.3
+        dbox(r,'arm',0,2.55,5.1,3.0,.7,13.8,md,.3,6)
+        prim(bpy.ops.mesh.primitive_cylinder_add,r,md,radius=2.95,depth=1.1,vertices=96,rotation=(PI/2,0,0),location=(0,1.65,10.3))
+        prim(bpy.ops.mesh.primitive_torus_add,r,mat('dockring','#0A1322',.3,emis='#2BE8B0',estr=2.5),major_radius=4.45,minor_radius=.05,major_segments=128,minor_segments=8,location=(0,.9,-1.78))
+        CAM=camera((0,0,.088),float(A.get('dist','.8')),float(A.get('az','16')),float(A.get('el','8')),85,float(A.get('f','8')))
+    elif SHOT=='tags':
+        r=device('night',ports=True,stand=solve_stand(phi));place(r,-.075,.03,-14,phi)
+        tagobj('#EEF1F5',.03,-.045,18);tagobj('#16243B',.095,.0,-12,'#2BE8B0');tagobj('#2BE8B0',.135,-.06,8,'#0E1B2E')
+        st=acc('strip',(.028,-.092,.0045),(0,0,math.radians(18)));dbox(st,'strip',0,0,0,3.8,1.0,.9,mat('tag#EEF1F5','#EEF1F5',.4,0,.2),.2,5)
+        CAM=camera((.02,0,.07),float(A.get('dist','.82')),float(A.get('az','8')),float(A.get('el','16')),85,float(A.get('f','11')))
+    else:
+        r=device('rescue',ports=True,stand=solve_stand(phi),ui='talk');place(r,-.062,0,-20,phi)
+        r2=device('signal',ports=True,stand=solve_stand(phi),ui='talk2');place(r2,.066,.03,16,phi)
+        area('warm',(-.6,.4,.25),(-.06,0,.1),.2,7*K,.8,(1,.72,.45),shadow=False)
+        CAM=camera((.0,0,.08),float(A.get('dist','.85')),float(A.get('az','6')),float(A.get('el','7')),85,float(A.get('f','8')))
 elif SHOT.startswith('studio'):
     W,H=1800,1125;TRANSP=False;unground();phi=15;dark=SHOT!='studio_b'
     fc,bc=('#0A111C','#0C1727') if dark else ('#CDD2DA','#D3D8DF')
