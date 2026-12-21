@@ -87,6 +87,11 @@ def place(root,x=0,y=0,rotz=0,tilt=0,z=0):
 def device(var,loc=(0,0,0),rotz=0,ui=None,ports=False,door=0,stand=0,seam=True,emis=None):
     V=VARS[var];root=bpy.data.objects.new('slate_'+var,None);coll.objects.link(root);root.scale=(.01,.01,.01);root.location=loc;root.rotation_euler=(0,0,math.radians(rotz))
     mb=mat('body_'+var,V['body'],.36,0,0.25);G('body')
+    if A.get('fin','1')=='1':
+        nt,bb=pbsdf(mb);tc=nt.nodes.new('ShaderNodeTexCoord');nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=float(A.get('grain','55'));nz.inputs['Detail'].default_value=3;nz.inputs['Roughness'].default_value=.6
+        nt.links.new(tc.outputs['Object'],nz.inputs['Vector']);bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=float(A.get('grainb','.22'));bp.inputs['Distance'].default_value=.02
+        nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],bb.inputs['Normal'])
+        mr=nt.nodes.new('ShaderNodeMapRange');mr.inputs['To Min'].default_value=.32;mr.inputs['To Max'].default_value=.46;nt.links.new(nz.outputs['Fac'],mr.inputs['Value']);nt.links.new(mr.outputs['Result'],bb.inputs['Roughness'])
     # body
     me=bpy.data.meshes.new('body');bm=bmesh.new();pts=rrect(7.4,16,1.25,18)
     f=[bm.verts.new((x,-D/2,z+8)) for x,z in pts];b=[bm.verts.new((x,D/2,z+8)) for x,z in pts]
@@ -166,7 +171,7 @@ def device(var,loc=(0,0,0),rotz=0,ui=None,ports=False,door=0,stand=0,seam=True,e
         link(ob,root,mat(name,color,r,0,.1));bvm=ob.modifiers.new('b','BEVEL');bvm.width=.1;bvm.segments=6
         for p in ob.data.polygons:p.use_smooth=True
         ob.modifiers.new('wn','WEIGHTED_NORMAL');return ob
-    button('sos',3.7+.03,9.7,.8,2.2,V['sos'])
+    button('sos',3.7+.03,9.7,.8,2.2,V['sos']);button('ptt',3.7+.02,6.9,.62,1.5,V['led'],.4)
     button('vol1',-3.7-.02,9.83,.6,1.0,V['key']);button('vol2',-3.7-.02,8.5,.6,1.0,V['key'])
     # hook
     cu=bpy.data.curves.new('hook','CURVE');cu.dimensions='3D';sp=cu.splines.new('POLY');y=.5
@@ -348,6 +353,9 @@ elif SHOT=='group':
     W,H=1900,1150
     for v,x,y,r in [('night',-.132,.02,17),('paper',-.045,0,6),('signal',.045,0,-6),('rescue',.132,.02,-17)]:device(v,(x,y,0),r)
     studio((0,0,.085));area('fill2',(-.45,-.45,.15),(0,0,.085),.5,.9*K,shadow=False);camera((0,0,.086),.9,0,8,80)
+elif SHOT=='talk':
+    W,H=900,1200
+    ROOT=device(VAR,ports=True);studio();area('side',(.5,-.25,.12),(.03,0,.085),.3,2.4*K,shadow=False);CAM=camera((.012,0,.086),float(A.get('dist','.5')),float(A.get('az','56')),float(A.get('el','5')),90)
 elif SHOT=='macro':
     W,H=1500,1000
     device(VAR);studio((0,0,.14));camera((0.004,-.0105,.135),.2,22,10,100,float(A.get('f','8')))
@@ -362,6 +370,32 @@ elif SHOT=='ports':
     ROOT=device(VAR,ports=True,door=float(A.get('door','93')));studio((-.037,0,.04));area('side',(-.5,-.2,.12),(-.037,0,.04),.35,2.2*K,shadow=False)
     CAM=camera((-.030,0,.047),.31,float(A.get('az','-70')),float(A.get('el','8')),100,float(A.get('f','11')))
     ANCH=[(-3.7,0,5.6),(-3.7,0,4.05),(-3.7,0,2.85),(-3.7,0,1.95),(-3.7,0,7.35)]
+elif SHOT.startswith('studio'):
+    W,H=1800,1125;TRANSP=False;unground();phi=15;dark=SHOT!='studio_b'
+    fc,bc=('#0A111C','#0C1727') if dark else ('#CDD2DA','#D3D8DF')
+    wplane(6,6,(0,0,0),(0,0,0),mat('sfloor',fc,.2 if dark else .32,0,.7 if dark else .3))
+    wplane(8,4,(0,1.4,1.5),(PI/2,0,0),mat('sback',bc,.95))
+    bgn.inputs[0].default_value=(.02,.03,.05,1) if dark else (.9,.92,.95,1);bgn.inputs[1].default_value=float(A.get('world','.5' if dark else '.45'))
+    if SHOT=='studio_a':
+        r=device(VAR,ports=True,stand=solve_stand(phi));place(r,.0,0,float(A.get('rz','-22')),phi)
+        area('key',(-.9,-.05,.5),(0,0,.08),.7,14*K);area('fill',(.6,-.5,.25),(0,0,.08),.6,1.6*K,shadow=False)
+        area('rim',(.42,.38,.32),(0,0,.1),.1,9*K,.8,(.72,.9,1),shadow=False);area('rimL',(-.45,.35,.3),(0,0,.1),.08,5*K,.7,shadow=False)
+        area('wash',(.5,.5,.03),(.15,1.4,.5),1.0,float(A.get('wash','7'))*K,color=(.16,.9,.72),shadow=False);area('top',(.1,.5,.7),(0,0,.08),.5,3*K)
+        CAM=camera((.0,0,.076),float(A.get('dist','.8')),float(A.get('az','14')),float(A.get('el','7')),85,float(A.get('f','8')))
+    elif SHOT=='studio_b':
+        r=device('paper',ports=True,stand=solve_stand(phi));place(r,-.052,-.02,-16,phi)
+        r2=device('rescue',ports=True,stand=solve_stand(phi));place(r2,.062,.05,180+30,phi)
+        area('key',(-.8,-.3,.8),(0,0,.08),.9,7*K);area('fill',(.65,-.5,.35),(0,0,.08),.8,2*K,shadow=False);area('top',(0,.1,.8),(0,0,.08),.7,2*K)
+        area('rim',(.4,.45,.3),(0,0,.1),.12,3*K,.8,shadow=False);area('wallwash',(0,.2,1.2),(0,1.4,.6),1.4,8*K,shadow=False)
+        CAM=camera((.004,0,.074),float(A.get('dist','.88')),float(A.get('az','6')),float(A.get('el','8')),85,float(A.get('f','11')))
+    else:
+        r=device(VAR,ports=True,stand=solve_stand(phi));place(r,0,0,float(A.get('rz','-30')),phi)
+        area('key',(-.5,-.4,.35),(0,0,.04),.5,7*K);area('rim',(.4,.3,.2),(0,0,.05),.08,8*K,.6,(.72,.9,1),shadow=False);area('fill',(.5,-.5,.15),(0,0,.04),.5,1.6*K,shadow=False)
+        area('wash',(.5,.5,.03),(.15,1.4,.4),1.0,6*K,color=(.16,.9,.72),shadow=False)
+        CAM=camera((.0,-.004,.04),float(A.get('dist','.3')),float(A.get('az','22')),float(A.get('el','6')),100,float(A.get('f','11')))
+elif SHOT.startswith('ortho'):
+    W,H=1000,1800;ROOT=device(VAR,ports=True,rotz={'ortho_front':0,'ortho_back':180,'ortho_left':-90,'ortho_right':90}[SHOT]);studio()
+    CAM=camera((0,0,.088),1.0,0,0,90);CAM.data.type='ORTHO';CAM.data.ortho_scale=.2
 elif SHOT=='stand':
     W,H=1200,900;TRANSP=False;unground()
     wplane(3,3,(0,0,0),(0,0,0),texmat('desk','#B98C60','#93693F',(3,45,3),.36,.05,coat=.15))
@@ -445,7 +479,7 @@ elif SHOT=='nursery':
     wcyl(.03,.012,(-.3,.2,.006),mat('lampbase','#C9A77A',.5))
     L=bpy.data.lights.new('moonl','POINT');L.energy=float(A.get('bulb','1.2'));L.color=(1,.8,.58);L.shadow_soft_size=.06;lo=bpy.data.objects.new('moonl',L);coll.objects.link(lo);lo.location=(-.3,.12,.13)
     phi=13;r=device('paper',ports=True,stand=solve_stand(phi),ui='baby',emis=float(A.get('emis','1.4')));place(r,0,-.04,-16,phi)
-    area('moon',(.5,-.9,.7),(0,0,.1),.9,float(A.get('moon','5'))*K,color=(.86,.9,1),shadow=False);area('cribwash',(1.2,.1,1.3),(.6,1.1,.2),1.2,float(A.get('wash','26'))*K,color=(.9,.92,1),shadow=False)
+    area('moon',(.5,-.9,.7),(0,0,.1),.9,float(A.get('moon','5'))*K,color=(.86,.9,1),shadow=False);area('cribwash',(1.2,.1,1.3),(.6,1.1,.2),1.2,float(A.get('wash','7'))*K,color=(.9,.92,1),shadow=False)
     CAM=camera((.1,0,.12),.76,float(A.get('az','17')),6,46,float(A.get('f','2.8')));CAM.data.dof.focus_distance=(CAM.location-wpt(r,(0,-1,8))).length
 elif SHOT=='pet':
     W,H=1600,1000;TRANSP=False;unground()
