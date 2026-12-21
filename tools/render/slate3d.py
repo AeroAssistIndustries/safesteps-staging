@@ -84,106 +84,107 @@ def solve_stand(phi,L=2.9,HZ=2.45):
 def place(root,x=0,y=0,rotz=0,tilt=0,z=0):
     a=math.radians(tilt);lift=D/2 if abs(tilt-90)<1 else .67*math.sin(a)+.38*(1-math.cos(a))
     root.location=(x,y,z+lift*.01);root.rotation_euler=(-a,0,math.radians(rotz));return root
-def device(var,loc=(0,0,0),rotz=0,ui=None,ports=False,door=0,stand=0,seam=True,emis=None):
+BW,BH,CR=7.6,16.4,1.5
+def device(var,loc=(0,0,0),rotz=0,ui=None,ports=False,door=0,stand=0,seam=True,emis=None,shut=None):
+    if shut is None:shut=float(A.get('shut','0'))
     V=VARS[var];root=bpy.data.objects.new('slate_'+var,None);coll.objects.link(root);root.scale=(.01,.01,.01);root.location=loc;root.rotation_euler=(0,0,math.radians(rotz))
     mb=mat('body_'+var,V['body'],.36,0,0.25);G('body')
-    if A.get('fin','1')=='1':
-        nt,bb=pbsdf(mb);tc=nt.nodes.new('ShaderNodeTexCoord');nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=float(A.get('grain','55'));nz.inputs['Detail'].default_value=3;nz.inputs['Roughness'].default_value=.6
-        nt.links.new(tc.outputs['Object'],nz.inputs['Vector']);bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=float(A.get('grainb','.22'));bp.inputs['Distance'].default_value=.02
-        nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],bb.inputs['Normal'])
-        mr=nt.nodes.new('ShaderNodeMapRange');mr.inputs['To Min'].default_value=.32;mr.inputs['To Max'].default_value=.46;nt.links.new(nz.outputs['Fac'],mr.inputs['Value']);nt.links.new(mr.outputs['Result'],bb.inputs['Roughness'])
+    nt,bb=pbsdf(mb);tc=nt.nodes.new('ShaderNodeTexCoord');nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=float(A.get('grain','55'));nz.inputs['Detail'].default_value=3;nz.inputs['Roughness'].default_value=.6
+    nt.links.new(tc.outputs['Object'],nz.inputs['Vector']);bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=float(A.get('grainb','.22'));bp.inputs['Distance'].default_value=.02
+    nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],bb.inputs['Normal'])
+    mr=nt.nodes.new('ShaderNodeMapRange');mr.inputs['To Min'].default_value=.32;mr.inputs['To Max'].default_value=.46;nt.links.new(nz.outputs['Fac'],mr.inputs['Value']);nt.links.new(mr.outputs['Result'],bb.inputs['Roughness'])
     # body
-    me=bpy.data.meshes.new('body');bm=bmesh.new();pts=rrect(7.4,16,1.25,18)
-    f=[bm.verts.new((x,-D/2,z+8)) for x,z in pts];b=[bm.verts.new((x,D/2,z+8)) for x,z in pts]
+    me=bpy.data.meshes.new('body');bm=bmesh.new();pts=rrect(BW,BH,CR,18)
+    f=[bm.verts.new((x,-D/2,z+BH/2)) for x,z in pts];b=[bm.verts.new((x,D/2,z+BH/2)) for x,z in pts]
     bm.faces.new(f);bm.faces.new(list(reversed(b)));n=len(pts)
     for i in range(n):
         j=(i+1)%n;bm.faces.new([f[j],f[i],b[i],b[j]])
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(me);bm.free()
     for p in me.polygons:p.use_smooth=True
     body=link(bpy.data.objects.new('body',me),root,mb)
-    bv=body.modifiers.new('bev','BEVEL');bv.width=.38;bv.segments=12;bv.limit_method='ANGLE';bv.angle_limit=math.radians(40)
+    bv=body.modifiers.new('bev','BEVEL');bv.width=.3;bv.segments=10;bv.limit_method='ANGLE';bv.angle_limit=math.radians(40)
     wn=body.modifiers.new('wn','WEIGHTED_NORMAL');wn.keep_sharp=False
-    e=.012
+    e=.012;XS=-BW/2;XR=BW/2
     if seam:
-        G('seam');cs=bpy.data.curves.new('seam','CURVE');cs.dimensions='3D';ss=cs.splines.new('POLY');pp=rrect(7.4,16,1.25,18);ss.points.add(len(pp)-1)
-        for p,(x,z) in zip(ss.points,pp):p.co=(x,.52,z+8,1)
+        G('seam');cs=bpy.data.curves.new('seam','CURVE');cs.dimensions='3D';ss=cs.splines.new('POLY');pp=rrect(BW,BH,CR,18);ss.points.add(len(pp)-1)
+        for p,(x,z) in zip(ss.points,pp):p.co=(x,.52,z+BH/2,1)
         ss.use_cyclic_u=True;cs.bevel_depth=.012;cs.bevel_resolution=3;link(bpy.data.objects.new('seam',cs),root,mat('seam','#03050A',.5))
     if ports:
-        G('port');XS=-3.7;mins=mat('portmetal','#7E848E',.34,1);mdk=mat('portdark','#06080C',.5)
+        G('port');mins=mat('portmetal','#7E848E',.34,1);mdk=mat('portdark','#06080C',.5)
         def cutbox(x0,x1,sy,sz,cz,bev=0):
             c=dbox(root,'cut',(x0+x1)/2,0,cz,x1-x0,sy,sz,None,bev,6);c.hide_render=True;return c
         def cut(t,c):
             md=t.modifiers.new('cut','BOOLEAN');md.operation='DIFFERENCE';md.object=c;md.solver='EXACT'
         body.modifiers.remove(wn)
-        cut(body,cutbox(XS-.3,XS+.06,.95,5.1,4.05));bayf=dbox(root,'bayfloor',XS+.056,0,4.05,.008,.945,5.095,mb)
-        for nm,cz,sz,sy,bev in [('hdmi',5.6,1.45,.5,0),('usba',4.05,1.25,.5,0),('usbc',2.85,.88,.3,.13)]:
+        cut(body,cutbox(XS-.3,XS+.06,.95,4.6,4.0));bayf=dbox(root,'bayfloor',XS+.056,0,4.0,.008,.945,4.595,mb)
+        for nm,cz,sz,sy,bev in [('hdmi',5.25,1.45,.5,0),('usbc1',3.75,.88,.3,.13),('usbc2',2.65,.88,.3,.13)]:
             cb=cutbox(XS-.3,XS+1.0,sy,sz,cz,bev);cut(body,cb);cut(bayf,cb)
             ins=dbox(root,nm,XS+.53,0,cz,.94,sy-.004,sz-.004,mins,bev,6);cut(ins,cutbox(XS-.3,XS+.9,sy-.09,sz-.09,cz,max(0,bev-.035)))
-        bpy.ops.mesh.primitive_cylinder_add(radius=.2,depth=1.3,vertices=32,rotation=(0,PI/2,0),location=(XS+.35,0,1.95));cj=bpy.context.object
-        for c in cj.users_collection:c.objects.unlink(cj)
-        link(cj,root);cj.hide_render=True;cut(body,cj);cut(bayf,cj)
-        prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('jack','#B08D3C',.3,1),radius=.198,depth=.9,vertices=32,rotation=(0,PI/2,0),location=(XS+.53,0,1.95))
-        prim(bpy.ops.mesh.primitive_cylinder_add,root,mdk,radius=.165,depth=.9,vertices=32,rotation=(0,PI/2,0),location=(XS+.5,0,1.95))
-        dbox(root,'t1',XS+.5,0,5.6,.75,.1,1.05,mdk);dbox(root,'t2',XS+.5,.1,4.05,.75,.17,1.0,mat('usbblue','#1B4FB3',.45));dbox(root,'t3',XS+.45,0,2.85,.6,.06,.6,mdk)
-        dbox(root,'sd',XS-.001,0,7.35,.012,.12,1.15,mdk)
-        bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,0));dr=bpy.context.object;dr.scale=(.05,.93,5.04);bpy.ops.object.transform_apply(scale=True)
+        dbox(root,'t1',XS+.5,0,5.25,.75,.1,1.05,mdk);dbox(root,'t3',XS+.45,0,3.75,.6,.06,.6,mdk);dbox(root,'t4',XS+.45,0,2.65,.6,.06,.6,mdk)
+        dbox(root,'sd',XS+.05,0,1.98,.012,.12,.5,mdk)
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,0));dr=bpy.context.object;dr.scale=(.05,.93,4.54);bpy.ops.object.transform_apply(scale=True)
         for v in dr.data.vertices:v.co.x-=.025;v.co.y-=.465
         for c in dr.users_collection:c.objects.unlink(dr)
-        link(dr,root,mat('door_'+var,V['body'],.62));dr.location=(XS+.055,.465,4.05);dr.rotation_euler=(0,0,-math.radians(door));bd=dr.modifiers.new('b','BEVEL');bd.width=.018;bd.segments=3
+        link(dr,root,mat('door_'+var,V['body'],.62));dr.location=(XS+.055,.465,4.0);dr.rotation_euler=(0,0,-math.radians(door));bd=dr.modifiers.new('b','BEVEL');bd.width=.018;bd.segments=3
         wn=body.modifiers.new('wn','WEIGHTED_NORMAL');wn.keep_sharp=False
     G('front')
-    # camera barrel
-    mglass=mat('pill','#04060B',.06,0,1)
-    plate('barrel',6.27,2.27,1.13,FY-e,0,14.27,mglass,root,thick=.03)
+    # one-piece glass front
+    mglass=mat('pill','#04060B',.05,0,1);GZ0,GZ1=1.85,BH-.38
+    plate('glass',BW-.5,GZ1-GZ0,1.25,FY-e,0,(GZ0+GZ1)/2,mglass,root,thick=.03)
+    F=FY-.046;CZ=BH-1.42;LX=-1.75
+    # camera with sliding shutter
+    plate('track',3.75,1.42,.71,F,LX+1.0,CZ,mat('track','#0D1420',.3,0,.4),root)
     mmetal=mat('lensmetal','#1D2433',.28,1);G('lens')
-    prim(bpy.ops.mesh.primitive_cylinder_add,root,mmetal,radius=.84,depth=.2,vertices=64,rotation=(PI/2,0,0),location=(0,FY-.1,14.27))
-    prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('lens','#0A1F5C',.02,.3,1),radius=.7,segments=48,ring_count=24,scale=(1,.3,1),location=(0,FY-.17,14.27))
-    prim(bpy.ops.mesh.primitive_torus_add,root,mat('trim','#C9D1DC',.2,1),major_radius=.72,minor_radius=.035,major_segments=64,minor_segments=10,rotation=(PI/2,0,0),location=(0,FY-.2,14.27))
-    prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('iris','#000000',.1,0,1),radius=.26,scale=(1,.4,1),location=(0,FY-.36,14.27))
+    prim(bpy.ops.mesh.primitive_cylinder_add,root,mmetal,radius=.6,depth=.07,vertices=64,rotation=(PI/2,0,0),location=(LX,F-.035,CZ))
+    prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('lens','#0A1F5C',.02,.3,1),radius=.5,segments=48,ring_count=24,scale=(1,.13,1),location=(LX,F-.07,CZ))
+    prim(bpy.ops.mesh.primitive_torus_add,root,mat('trim','#C9D1DC',.2,1),major_radius=.52,minor_radius=.025,major_segments=64,minor_segments=10,rotation=(PI/2,0,0),location=(LX,F-.075,CZ))
+    prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('iris','#000000',.1,0,1),radius=.19,scale=(1,.3,1),location=(LX,F-.115,CZ))
+    sx=LX+(1-shut)*2.0;msh=mat('shutter','#C3CAD4',.32,1,.2)
+    plate('shutter',1.5,1.3,.65,F-.15,sx,CZ,msh,root,thick=.07)
+    for dx in (-.22,0,.22):dbox(root,'grip',sx+dx,F-.235,CZ,.07,.03,.62,mat('grip','#7C8694',.4,1),.012,2)
     G('front')
-    prim(bpy.ops.mesh.primitive_torus_add,root,mat('ring','#0A1322',.3,0,0,emis='#B6F7E2',estr=1.4),major_radius=1.0,minor_radius=.03,major_segments=72,minor_segments=8,rotation=(PI/2,0,0),location=(0,FY-.045,14.27))
-    prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('status','#0A1322',.3,emis='#2BE8B0',estr=4),radius=.14,depth=.03,vertices=32,rotation=(PI/2,0,0),location=(-2.13,FY-.05,14.27))
-    for z in (14.54,14.0):
-        prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('ir','#2A0E12',.08,0,1),radius=.1,depth=.03,vertices=24,rotation=(PI/2,0,0),location=(1.8,FY-.05,z))
-    prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('pir','#8A93A6',.35,0,.3),radius=.2,scale=(1,.45,1),location=(2.27,FY-.05,14.27))
+    prim(bpy.ops.mesh.primitive_torus_add,root,mat('ring','#0A1322',.3,0,0,emis='#B6F7E2',estr=1.4 if shut<.5 else 0),major_radius=.67,minor_radius=.022,major_segments=72,minor_segments=8,rotation=(PI/2,0,0),location=(LX,F-.01,CZ))
+    prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('status','#0A1322',.3,emis='#2BE8B0' if shut<.5 else '#D63A24',estr=4),radius=.11,depth=.03,vertices=32,rotation=(PI/2,0,0),location=(2.0,F-.005,CZ))
+    for z in (CZ+.25,CZ-.25):
+        prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('ir','#2A0E12',.08,0,1),radius=.09,depth=.03,vertices=24,rotation=(PI/2,0,0),location=(2.5,F-.005,z))
+    prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('pir','#8A93A6',.35,0,.3),radius=.19,scale=(1,.4,1),location=(3.0,F-.005,CZ))
     # light bar
-    plate('barslot',5.47,.34,.17,FY-e,0,12.67,mat('slot','#04060B',.2),root)
-    plate('bar',5.07,.15,.075,FY-e*2,0,12.67,mat('lightbar','#0A1322',.3,emis='#9FF5DA',estr=2.2),root)
-    # screen
+    plate('bar',5.7,.12,.06,F,0,13.74,mat('lightbar','#0A1322',.3,emis='#9FF5DA',estr=2.2),root)
+    # 5-inch screen
     ms=bpy.data.materials.new('screen_'+var);nt,bs=pbsdf(ms);tx=nt.nodes.new('ShaderNodeTexImage');tx.image=img(f'{R}ui_{ui or V["ui"]}.png');tx.extension='EXTEND'
     bs.inputs['Base Color'].default_value=(0.002,0.003,0.006,1);bs.inputs['Roughness'].default_value=.05;bs.inputs['Coat Weight'].default_value=1;bs.inputs['Coat Roughness'].default_value=.02
     nt.links.new(tx.outputs['Color'],bs.inputs['Emission Color']);bs.inputs['Emission Strength'].default_value=emis if emis is not None else float(A.get('emis','1.6'))
-    plate('screen',6.27,8.8,.67,FY-e,0,7.73,ms,root,thick=.025)
-    # speaker grille
-    mg=bpy.data.materials.new('grille_'+var);nt,bg=pbsdf(mg);dt=nt.nodes.new('ShaderNodeTexImage');dt.image=img(f'{R}dots.png','Non-Color')
+    plate('screen',6.21,11.04,.42,F,0,7.72,ms,root)
+    # speaker grille in the chin
+    mg=bpy.data.materials.new('grille_'+var);nt,bg=pbsdf(mg);dt=nt.nodes.new('ShaderNodeTexImage');dt.image=img(f'{R}dots2.png','Non-Color')
     mix=nt.nodes.new('ShaderNodeMix');mix.data_type='RGBA';mix.inputs['A'].default_value=lin(V['body']);mix.inputs['B'].default_value=(0.004,0.005,0.008,1)
     nt.links.new(dt.outputs['Color'],mix.inputs['Factor']);nt.links.new(mix.outputs['Result'],bg.inputs['Base Color'])
     bp=nt.nodes.new('ShaderNodeBump');bp.invert=True;bp.inputs['Strength'].default_value=.7;bp.inputs['Distance'].default_value=.0004
     nt.links.new(dt.outputs['Color'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],bg.inputs['Normal']);bg.inputs['Roughness'].default_value=.42
-    plate('grille',5.2,1.5,.12,FY-e*.5,0,2.01,mg,root)
-    for x in (-.8,-.27,.27,.8):
-        prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('led','#0A1322',.3,emis=V['led'],estr=3 if x<.7 else .4),radius=.1,depth=.02,vertices=20,rotation=(PI/2,0,0),location=(x,FY-.01,.67))
+    plate('grille',4.4,.7,.1,FY-e*.5,-.55,.98,mg,root)
+    for k,x in enumerate((2.3,2.6,2.9,3.2)):
+        prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('led','#0A1322',.3,emis=V['led'],estr=3 if k<3 else .4),radius=.07,depth=.02,vertices=20,rotation=(PI/2,0,0),location=(x,FY-.01,.98))
     G('side')
-    # side buttons
     def button(name,x,z,ly,lz,color,r=.3):
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x,0,z));ob=bpy.context.object;ob.scale=(.22,ly,lz);bpy.ops.object.transform_apply(scale=True)
         for c in ob.users_collection:c.objects.unlink(ob)
         link(ob,root,mat(name,color,r,0,.1));bvm=ob.modifiers.new('b','BEVEL');bvm.width=.1;bvm.segments=6
         for p in ob.data.polygons:p.use_smooth=True
         ob.modifiers.new('wn','WEIGHTED_NORMAL');return ob
-    button('sos',3.7+.03,9.7,.8,2.2,V['sos']);button('ptt',3.7+.02,6.9,.62,1.5,V['led'],.4)
-    button('vol1',-3.7-.02,9.83,.6,1.0,V['key']);button('vol2',-3.7-.02,8.5,.6,1.0,V['key'])
-    # hook
-    cu=bpy.data.curves.new('hook','CURVE');cu.dimensions='3D';sp=cu.splines.new('POLY');y=.5
-    P=[(-1,y,15.2),(-1,y,16.7)]+[(-math.cos(a)*1.0,y,16.7+math.sin(a)*1.0) for a in [PI*i/36 for i in range(1,36)]]+[(1,y,16.7),(1,y,15.2)]
+    button('sos',XR+.03,11.3,.8,2.2,V['sos']);button('ptt',XR+.02,8.5,.62,1.5,V['led'],.4)
+    button('vol1',XS-.02,11.9,.6,1.0,V['key']);button('vol2',XS-.02,10.6,.6,1.0,V['key']);button('pwr',XS-.02,8.7,.6,.8,V['key'])
+    # moulded carry loop with the radio antenna inside
+    cu=bpy.data.curves.new('hook','CURVE');cu.dimensions='3D';sp=cu.splines.new('POLY');hw,z0,zt,rr=2.0,BH-.4,BH+1.5,.95
+    P=[(-hw,0,z0),(-hw,0,zt-rr)]+[(-hw+rr-rr*math.cos(a),0,zt-rr+rr*math.sin(a)) for a in [PI/2*i/14 for i in range(1,15)]]+[(hw-rr+rr*math.sin(a),0,zt-rr+rr*math.cos(a)) for a in [PI/2*i/14 for i in range(0,15)]]+[(hw,0,z0)]
     sp.points.add(len(P)-1)
     for p,c in zip(sp.points,P):p.co=(*c,1)
-    cu.bevel_depth=.15;cu.bevel_resolution=8;cu.use_fill_caps=True
-    link(bpy.data.objects.new('hook',cu),root,mat('hook_'+var,V['hook'],.25,1 if var in('night','paper') else .4,.2))
+    cu.bevel_depth=.27;cu.bevel_resolution=8;cu.use_fill_caps=True
+    link(bpy.data.objects.new('hook',cu),root,mat('hook_'+var,V['hook'],.5,0,.15))
+    for x in (-hw,hw):prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('collar_'+var,V['key'],.4,0,.1),radius=.36,depth=.16,vertices=32,location=(x,0,BH+.06))
     G('back')
-    # back
     BY=D/2
-    prim(bpy.ops.mesh.primitive_torus_add,root,mat('magnet','#2BE8B0',.45),major_radius=2.07,minor_radius=.09,major_segments=96,minor_segments=8,rotation=(PI/2,0,0),scale=(1,1,.18),location=(0,BY+.004,9.6))
+    prim(bpy.ops.mesh.primitive_torus_add,root,mat('magnet','#2BE8B0',.45),major_radius=2.6,minor_radius=.09,major_segments=96,minor_segments=8,rotation=(PI/2,0,0),scale=(1,1,.18),location=(0,BY+.004,10.3))
+    plate('magbar',.3,1.0,.15,BY+e*.4,0,6.95,mat('magnet2','#2BE8B0',.45),root,back=True)
     plate('recess',3.87,4.4,.73,BY+e,0,4.07,mat('recess','#070C16',.5),root,back=True)
     HZ=2.45;cu2=bpy.data.curves.new('foot','CURVE');cu2.dimensions='3D';s2=cu2.splines.new('POLY')
     Q=[(-1.2,0,0),(-1.2,0,2.3)]+[(-math.cos(a)*1.2,0,2.3+math.sin(a)*.6) for a in [PI*i/20 for i in range(1,20)]]+[(1.2,0,2.3),(1.2,0,0)]
@@ -194,7 +195,7 @@ def device(var,loc=(0,0,0),rotz=0,ui=None,ports=False,door=0,stand=0,seam=True,e
     for x in (-1.2,1.2):prim(bpy.ops.mesh.primitive_cylinder_add,root,mfoot,radius=.14,depth=.42,vertices=24,rotation=(0,PI/2,0),location=(x,BY+.08,HZ))
     ml=bpy.data.materials.new('logo');nt,bl=pbsdf(ml);lt=nt.nodes.new('ShaderNodeTexImage');lt.image=img(f'{R}logo.png');lt.extension='CLIP'
     nt.links.new(lt.outputs['Color'],bl.inputs['Base Color']);nt.links.new(lt.outputs['Alpha'],bl.inputs['Alpha']);bl.inputs['Roughness'].default_value=.4
-    lp=plate('logo',1.3,1.54,.05,BY+e,0,13.55,ml,root,back=True)
+    lp=plate('logo',1.3,1.54,.05,BY+e,0,BH-1.95,ml,root,back=True)
     for poly in lp.data.polygons:
         for li in poly.loop_indices:
             uv=lp.data.uv_layers[0].data[li].uv;uv.x=1-uv.x
@@ -292,20 +293,19 @@ def exploded(var):
         gname=ob.get('grp')
         if gname=='body':bpy.data.objects.remove(ob,do_unlink=True);continue
         ob.location.y+=off.get(gname,0)
-    G('x1');f1=plate('fascia',7.4,16,1.25,FY+.22-2*GAP,0,8,mb,root,thick=.22)
+    G('x1');f1=plate('fascia',BW,BH,CR,FY+.22-2*GAP,0,BH/2,mb,root,thick=.22)
     # frame
-    G('x2');mfr=mat('frame_'+var,V['body'],.38,.2,.2);ringmesh('frame',7.4,16,1.25,.34,-.6-GAP,.6-GAP,mfr,root)
+    G('x2');mfr=mat('frame_'+var,V['body'],.38,.2,.2);ringmesh('frame',BW,BH,CR,.34,-.6-GAP,.6-GAP,mfr,root,BH/2)
     dk=mat('xdark','#10151F',.45);sil=mat('xsilver','#B9BEC6',.32,1);gold=mat('xgold','#C9A24A',.3,1)
     for z in (3.45,12.5):dbox(root,'rib',0,-GAP,z,6.8,1.1,.14,mfr)
-    prim(bpy.ops.mesh.primitive_cylinder_add,root,mat('barrelx','#161C28',.35,0,.3),radius=.84,depth=6.2,vertices=64,rotation=(0,PI/2,0),location=(0,-GAP,14.27))
-    for x in (-3.2,3.2):prim(bpy.ops.mesh.primitive_cylinder_add,root,sil,radius=.5,depth=.18,vertices=40,rotation=(0,PI/2,0),location=(x,-GAP,14.27))
-    for x in (-1.55,1.55):
-        prim(bpy.ops.mesh.primitive_cylinder_add,root,dk,radius=1.25,depth=.75,vertices=64,rotation=(PI/2,0,0),location=(x,-GAP,1.95))
-        prim(bpy.ops.mesh.primitive_torus_add,root,sil,major_radius=1.2,minor_radius=.07,major_segments=64,minor_segments=10,rotation=(PI/2,0,0),location=(x,-GAP-.38,1.95))
-        prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('cone','#2A3140',.5),radius=1.05,segments=48,ring_count=20,scale=(1,.22,1),location=(x,-GAP-.34,1.95))
-        prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('dust','#0B0E14',.3,0,.5),radius=.42,segments=32,ring_count=16,scale=(1,.5,1),location=(x,-GAP-.5,1.95))
+    dbox(root,'cammod',-1.75,-GAP,14.98,1.3,.7,1.3,mat('barrelx','#161C28',.35,0,.3),.08,4);dbox(root,'rail',-.75,-GAP-.3,14.98,3.6,.1,1.2,sil,.04,3)
+    for x in (-1.75,.65):
+        prim(bpy.ops.mesh.primitive_cylinder_add,root,dk,radius=.66,depth=.75,vertices=64,rotation=(PI/2,0,0),location=(x,-GAP,1.0))
+        prim(bpy.ops.mesh.primitive_torus_add,root,sil,major_radius=.62,minor_radius=.05,major_segments=64,minor_segments=10,rotation=(PI/2,0,0),location=(x,-GAP-.38,1.0))
+        prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('cone','#2A3140',.5),radius=.54,segments=48,ring_count=20,scale=(1,.22,1),location=(x,-GAP-.34,1.0))
+        prim(bpy.ops.mesh.primitive_uv_sphere_add,root,mat('dust','#0B0E14',.3,0,.5),radius=.22,segments=32,ring_count=16,scale=(1,.5,1),location=(x,-GAP-.5,1.0))
     # main board
-    G('x3');pcb=mat('pcb','#0B3A46',.45,0,.4);plate('pcb',6.5,14.7,.7,.06,0,8,pcb,root,thick=.12)
+    G('x3');pcb=mat('pcb','#0B3A46',.45,0,.4);plate('pcb',6.7,15.0,.7,.06,0,BH/2,pcb,root,thick=.12)
     can=lambda cx,cz,sx,sz,h=.2,m=sil:dbox(root,'can',cx,-.06-h/2,cz,sx,h,sz,m,.03,3)
     can(-1.35,11.0,2.0,2.0);can(1.45,11.2,2.2,1.5);can(1.9,9.2,1.05,1.05,.16);can(.35,9.15,1.2,.95,.16);can(-1.4,8.75,1.3,1.05,.1,dk);can(2.2,7.6,.55,.65,.08,dk);can(-2.2,6.2,.9,1.6,.1,dk)
     can(0,6.35,1.0,.36,.12,mat('conn','#E8E4D8',.5));can(-.2,13.0,1.3,.3,.12,mat('conn2','#E8E4D8',.5));can(1.4,5.2,1.7,1.2,.14);can(-1.3,4.0,1.1,1.1,.1,dk)
@@ -315,8 +315,7 @@ def exploded(var):
         cx=rnd.uniform(-2.2,2.9);cz=rnd.uniform(1.4,14.2);sx=rnd.choice([.12,.16,.22,.3]);sz=rnd.choice([.08,.12,.2])
         if any(abs(cx-bx)<bw/2+sx and abs(cz-bz)<bh/2+sz for bx,bz,bw,bh in big):continue
         dbox(root,'smd',cx,-.06-.03,cz,sx,.06,sz,rnd.choice(smd));k+=1
-    for cz,sz,sy in [(5.6,1.45,.5),(4.05,1.25,.5),(2.85,.88,.3)]:dbox(root,'portx',-3.15,-.06-sy/2,cz,1.0,sy,sz,sil,.03,3)
-    prim(bpy.ops.mesh.primitive_cylinder_add,root,dk,radius=.24,depth=1.0,vertices=32,rotation=(0,PI/2,0),location=(-3.15,-.3,1.95))
+    for cz,sz,sy in [(5.25,1.45,.5),(3.75,.88,.3),(2.65,.88,.3)]:dbox(root,'portx',-3.25,-.06-sy/2,cz,1.0,sy,sz,sil,.03,3)
     for x in (-3.0,3.0):
         for z in (14.3,.8):prim(bpy.ops.mesh.primitive_cylinder_add,root,gold,radius=.16,depth=.05,vertices=24,rotation=(PI/2,0,0),location=(x*.9,-.07,z))
     # battery
@@ -324,14 +323,15 @@ def exploded(var):
     plate('battlabel',5.0,5.5,.15,GAP-.4-.006,0,7.6,imgmat('battl',R+'batt_label.png',0,.5),root)
     dbox(root,'tab',0,GAP-.2,12.55,1.6,.05,.9,mat('kapton','#B8741E',.4,.2,.3));dbox(root,'tabc',0,GAP-.26,12.85,1.0,.1,.3,mat('conn3','#E8E4D8',.5))
     # back plate (seen from inside)
-    G('x5');plate('backplate',7.4,16,1.25,D/2+2*GAP,0,8,mb,root,thick=.22)
+    G('x5');plate('backplate',BW,BH,CR,D/2+2*GAP,0,BH/2,mb,root,thick=.22)
     yb=D/2-.22+2*GAP
     for i in range(18):
-        a=2*PI*i/18;mg=dbox(root,'mag',2.07*math.cos(a),yb-.06,9.6+2.07*math.sin(a),.5,.12,.3,sil,.02,2);mg.rotation_euler=(0,-a+PI/2,0)
+        a=2*PI*i/18;mg=dbox(root,'mag',2.6*math.cos(a),yb-.06,10.3+2.6*math.sin(a),.5,.12,.3,sil,.02,2);mg.rotation_euler=(0,-a+PI/2,0)
+    prim(bpy.ops.mesh.primitive_torus_add,root,mat('coil','#B87333',.35,1),major_radius=1.95,minor_radius=.16,major_segments=96,minor_segments=10,rotation=(PI/2,0,0),scale=(1,1,.3),location=(0,yb-.05,10.3))
     plate('recessin',3.87,4.4,.73,yb-.002,0,4.07,mat('recin','#0C111B',.5),root,thick=.14)
     prim(bpy.ops.mesh.primitive_cylinder_add,root,gold,radius=.36,depth=.4,vertices=32,rotation=(PI/2,0,0),location=(0,yb-.2,.93))
     for x,z in [(-3.0,14.6),(3.0,14.6),(-3.0,1.4),(3.0,1.4),(-3.25,8),(3.25,8)]:prim(bpy.ops.mesh.primitive_cylinder_add,root,dk,radius=.16,depth=.3,vertices=20,rotation=(PI/2,0,0),location=(x,yb-.15,z))
-    return root,[(-2.6,-2*GAP+FY,16.0),(-2.6,-GAP-.6,16.0),(-2.4,-.06,15.35),(-2.2,GAP-.4,12.2),(-2.6,yb,16.0)]
+    return root,[(-2.6,-2*GAP+FY,16.4),(-2.6,-GAP-.6,16.4),(-2.4,-.06,15.55),(-2.2,GAP-.4,12.2),(-2.6,yb,16.4)]
 # ground shadow catcher
 bpy.ops.mesh.primitive_plane_add(size=6,location=(0,0,0));g=bpy.context.object;g.is_shadow_catcher=True
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;bgn=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND');bgn.inputs[0].default_value=(.045,.055,.08,1);bgn.inputs[1].default_value=float(A.get('world','1.0'))
@@ -345,10 +345,10 @@ def studio(t=(0,0,.085)):
 W,H=1000,1300
 ROOT=None
 if SHOT in('hero','spin'):
-    ROOT=device(VAR,ports=True);studio();CAM=camera((0,0,.088),.62,26,7,90)
+    ROOT=device(VAR,ports=True);studio();CAM=camera((0,0,.092),.66,26,7,90)
     if SHOT=='spin':W,H=440,572
 elif SHOT=='back':
-    device(VAR,rotz=180,ports=True);studio();camera((0,0,.088),.62,-24,7,90)
+    device(VAR,rotz=180,ports=True);studio();camera((0,0,.092),.66,-24,7,90)
 elif SHOT=='group':
     W,H=1900,1150
     for v,x,y,r in [('night',-.132,.02,17),('paper',-.045,0,6),('signal',.045,0,-6),('rescue',.132,.02,-17)]:device(v,(x,y,0),r)
@@ -356,9 +356,12 @@ elif SHOT=='group':
 elif SHOT=='talk':
     W,H=900,1200
     ROOT=device(VAR,ports=True);studio();area('side',(.5,-.25,.12),(.03,0,.085),.3,2.4*K,shadow=False);CAM=camera((.012,0,.086),float(A.get('dist','.5')),float(A.get('az','56')),float(A.get('el','5')),90)
+elif SHOT=='privacy':
+    W,H=1500,1000
+    device(VAR,shut=1);studio((0,0,.14));camera((-.006,-.0105,.143),.22,float(A.get('az','18')),10,100,float(A.get('f','8')))
 elif SHOT=='macro':
     W,H=1500,1000
-    device(VAR);studio((0,0,.14));camera((0.004,-.0105,.135),.2,22,10,100,float(A.get('f','8')))
+    device(VAR);studio((0,0,.14));camera((-.006,-.0105,.143),.22,float(A.get('az','18')),10,100,float(A.get('f','8')))
 elif SHOT=='foot':
     phi=15;ROOT=device(VAR,ports=True,stand=solve_stand(phi));place(ROOT,0,0,180+float(A.get('rz','32')),phi);studio();area('backfill',(.3,-.5,.1),(0,0,.06),.4,1.5*K,shadow=False);CAM=camera((0,0,.082),.62,float(A.get('az','-20')),float(A.get('el','9')),90)
 elif SHOT=='exploded':
@@ -369,7 +372,7 @@ elif SHOT=='ports':
     W,H=1500,1000
     ROOT=device(VAR,ports=True,door=float(A.get('door','93')));studio((-.037,0,.04));area('side',(-.5,-.2,.12),(-.037,0,.04),.35,2.2*K,shadow=False)
     CAM=camera((-.030,0,.047),.31,float(A.get('az','-70')),float(A.get('el','8')),100,float(A.get('f','11')))
-    ANCH=[(-3.7,0,5.6),(-3.7,0,4.05),(-3.7,0,2.85),(-3.7,0,1.95),(-3.7,0,7.35)]
+    ANCH=[(-3.8,0,5.25),(-3.8,0,3.75),(-3.8,0,2.65),(-3.8,0,1.98)]
 elif SHOT.startswith('studio'):
     W,H=1800,1125;TRANSP=False;unground();phi=15;dark=SHOT!='studio_b'
     fc,bc=('#0A111C','#0C1727') if dark else ('#CDD2DA','#D3D8DF')
@@ -395,7 +398,7 @@ elif SHOT.startswith('studio'):
         CAM=camera((.0,-.004,.04),float(A.get('dist','.3')),float(A.get('az','22')),float(A.get('el','6')),100,float(A.get('f','11')))
 elif SHOT.startswith('ortho'):
     W,H=1000,1800;ROOT=device(VAR,ports=True,rotz={'ortho_front':0,'ortho_back':180,'ortho_left':-90,'ortho_right':90}[SHOT]);studio()
-    CAM=camera((0,0,.088),1.0,0,0,90);CAM.data.type='ORTHO';CAM.data.ortho_scale=.2
+    CAM=camera((0,0,.092),1.0,0,0,90);CAM.data.type='ORTHO';CAM.data.ortho_scale=.2
 elif SHOT=='stand':
     W,H=1200,900;TRANSP=False;unground()
     wplane(3,3,(0,0,0),(0,0,0),texmat('desk','#B98C60','#93693F',(3,45,3),.36,.05,coat=.15))
@@ -430,7 +433,7 @@ elif SHOT=='plug':
     wplane(3,3,(0,0,0),(0,0,0),texmat('table','#D9C6A9','#C4A985',(3,45,3),.4,.04))
     r=device('paper',ports=True,door=150,ui='guard');place(r,.045,-.035,-10,90)
     ph=phone((-.095,-.075,0),96)
-    p1=wpt(r,(-3.7,0,2.85));d1=wdir(r,(-1,0,0));p2=wpt(ph,(0,0,0));d2=wdir(ph,(0,0,-1))
+    p1=wpt(r,(-3.8,0,2.65));d1=wdir(r,(-1,0,0));p2=wpt(ph,(0,0,0));d2=wdir(ph,(0,0,-1))
     white=mat('cablew','#ECEAE4',.45);alu=mat('plugalu','#C9CDD3',.3,1)
     a=plugend(p1,d1,alu);b=plugend(p2,d2,alu)
     mid=(a+b)/2;wcurve([tuple(a-d1*.004),tuple(a+d1*.014+Vector((0,0,-.004))),(mid.x,mid.y-.022,.0028),tuple(b+d2*.014+Vector((0,0,-.001))),tuple(b-d2*.004)],.0019,white)
@@ -442,7 +445,7 @@ elif SHOT=='tv':
     wplane(6,3,(0,.30,.6),(PI/2,0,0),mat('wall2','#39404E',.88))
     wbox(.98,.03,.565,(-.14,.262,.44),mat('tvb','#060709',.28,0,.5),.004);wplane(.96,.5535,(-.14,.2455,.44),(PI/2,0,0),imgmat('tvui',R+'tv_ui.png',float(A.get('tve','2.4')),.22,.35))
     phi=15;r=device('night',ports=True,stand=solve_stand(phi),door=118);place(r,.33,-.25,-24,phi)
-    p1=wpt(r,(-3.7,0,5.6));d1=wdir(r,(-1,0,0));blk=mat('cableb','#0B0C0F',.5);a=plugend(p1,d1,blk,(.02,.009,.03))
+    p1=wpt(r,(-3.8,0,5.25));d1=wdir(r,(-1,0,0));blk=mat('cableb','#0B0C0F',.5);a=plugend(p1,d1,blk,(.02,.009,.03))
     wcurve([tuple(a-d1*.004),tuple(a+d1*.03+Vector((0,0,-.02))),(.16,-.1,.0045),(.06,.1,.0045),(.0,.22,.0045),(-.02,.262,.05),(-.02,.268,.2)],.0032,blk)
     wcyl(.05,.16,(-.66,.12,.08),mat('vase','#D9D2C5',.5),r2=.03);wbox(.23,.16,.03,(-.4,.0,.015),mat('bk3','#B7533A',.6),.003,(0,0,.2));wbox(.21,.15,.025,(-.4,.0,.0425),mat('bk4','#E4DCCD',.6),.003,(0,0,.05))
     area('key',(.5,-.7,.6),(.3,-.08,.08),.5,6*K);area('fill',(-.6,-.8,.4),(0,0,.2),1.0,2.0*K,shadow=False);area('warm',(1.1,.0,.5),(.2,.2,.2),.3,10*K,color=(1,.72,.45),shadow=False)
@@ -530,7 +533,7 @@ import time,json;t0=time.time()
 if SHOT=='hero':
     from bpy_extras.object_utils import world_to_camera_view
     bpy.context.view_layer.update()
-    AN={'1':(0,FY,14.27),'2':(2.3,FY,12.67),'3':(0,.5,17.7),'4':(3.9,0,9.7),'5':(2.3,FY,6.2),'6':(-3.8,-.3,4.0),'7':(-2.13,FY,14.27),'8':(-3.85,0,9.2),'9':(1.7,FY,2.0)}
+    AN={'1':(-1.75,FY,14.98),'2':(2.3,FY,13.74),'3':(0,0,18.1),'4':(3.9,0,11.3),'5':(2.3,FY,6.2),'6':(-3.9,-.3,4.0),'7':(.25,FY,14.98),'8':(-3.95,0,11.2),'9':(-.5,FY,.98),'10':(3.9,0,8.5)}
     out={}
     for k,v in AN.items():
         c=world_to_camera_view(sc,CAM,ROOT.matrix_world@Vector(v));out[k]=[round(c.x,4),round(1-c.y,4)]
